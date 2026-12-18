@@ -35,6 +35,14 @@ Was ist das?
   Liegt der Export woanders: am PC Einstellungen -> "Handy-Aenderungen uebernehmen".
   Danach am Handy: Menue -> "Neuere Datei vom PC laden".
 
+4) Entsperren mit Fingerabdruck (ab 2.9.1, nur bei Installation ueber HTTPS)
+  Nach der ersten Anmeldung fragt die App, ob der Fingerabdruck eingerichtet werden soll
+  (sonst: Einstellungen -> "Mit Fingerabdruck entsperren"). Der Fingerabdruck gibt
+  ueber einen Passkey des Handys einen Schluessel frei; damit ist der private Schluessel
+  des Benutzers verschluesselt auf dem Handy gespeichert. Alle 7 Tage ist wieder einmal
+  Master-Passwort + Keyfile noetig. Verbietet die Richtlinie gemerkte Keyfiles, ist auch
+  der Fingerabdruck abgeschaltet.
+
 Sicherheit
   - Handy mit PIN/Fingerabdruck sperren. Die App sperrt sich nach 5 Minuten
     Inaktivitaet und nach 30 s im Hintergrund (einstellbar).

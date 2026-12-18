@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#005fb8">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CBGi4Qkhfa877efW04pVcYshTGugR2RaQZvqDXlpRVM=' 'sha256-vjo4y1x1owpVrYnvwg95xmraKV2iYAfoLsyGU5PrM70=' 'sha256-RUXa+ea+wUalMnJnd+VMVjrrmJepdxb5ec6utg/0eu0=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CBGi4Qkhfa877efW04pVcYshTGugR2RaQZvqDXlpRVM=' 'sha256-LMAaI0/s1Yl3JGiWdqsTGWDWpcrmAkfGYaneF7UMtfQ=' 'sha256-EsoYLmrfCwRTDkCaeWJcMx5bm2GqRIUA0n/tTV81vAg=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -672,6 +672,25 @@ textarea.in{height:auto;min-height:96px;padding:10px 12px;resize:vertical}
       }
       return true;
     }
+    /* Entsperren mit dem privaten Schlüssel, den das Handy per Fingerabdruck (WebAuthn PRF) freigegeben hat. */
+    async unlockWithPriv(name, priv, source) {
+      const until = this.lockoutUntil(name);
+      if (until) throw new VaultError(`Konto gesperrt bis ${until.toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })} Uhr (zu viele Fehlversuche).`);
+      if (!this.doc.users[name]) throw new VaultError(`Benutzer „${name}“ gibt es in dieser Tresordatei nicht mehr.`);
+      if (this.doc.format !== FORMAT)
+        throw new VaultError("Dieser Tresor stammt aus einer älteren Version. Bitte zuerst einmal am PC öffnen und dann neu aufs Handy kopieren.");
+      if (this.policy.allow_remember_keyfile === false)
+        throw new VaultError("Die Sicherheitsrichtlinie erlaubt kein vereinfachtes Entsperren – bitte mit Master-Passwort und Keyfile anmelden.");
+      this.user = name;
+      await this._openWithPriv(priv);
+      for (const p of this.doc.audit_pending || [])
+        this.log("login_failed", null, "fail", { reason: p.reason, recorded: p.ts, unauthenticated_record: true }, p.user);
+      this.doc.audit_pending = [];
+      if (this.doc.lockout) delete this.doc.lockout[name];
+      await this._ensurePersonal();
+      this.log("login", null, "ok", { keyfile: source || "biometric", device: "mobil" });
+      return true;
+    }
     async _openWithPriv(priv) {
       const rec = this.doc.users[this.user];
       if (!rec || rec.pub !== b64e(pubOf(priv))) throw new IntegrityError("Sitzung ungültig: Benutzer wurde entfernt oder ersetzt.");
@@ -976,7 +995,7 @@ textarea.in{height:auto;min-height:96px;padding:10px 12px;resize:vertical}
 <script>
 {
 "use strict";
-const APP_VERSION = "2.9.0";
+const APP_VERSION = "2.9.1";
 const WASM_B64 = "AGFzbQEAAAABGwRgAAF/YAZ/f39/f38Bf2ACf38AYAR/f39/AAMJCAAAAQICAwMCBQMBAAUGCAF/AUGQqhALBzMFBm1lbW9yeQIABmlvX3B0cgAACHByb2dyZXNzAAEIYXJnb24yaWQAAgdibGFrZTJiAAcKxFcICABBgIqAgAALLwECf0EAIQACQEEAKAKAqoCAACIBRQ0AQQA1AoSqgIAAQugHfiABrYCnIQALIAAL4h8NCH8BfgR/BH4BfwF+AX8BfgN/An4BfwF+AX8jgICAgABB0ChrIgYkgICAgABBASEHAkAgAkUNACAERQ0AIARBA3QgA0sNACABIABqQYAQSw0AIAVB/3dqQYN4SQ0AQQIhByADIAMgBEECdHBrIgggBG4hCQJAIAhBCnQiCkGQqpCAAEH/B2pBgHhxIgtqIgw/AEEQdCINTQ0AIAwgDWtB//8DakEQdkAAQX9GDQELIAtFDQBBACEHIAZBuCBqQQApA7iIgIAANwMAIAZBsCBqQQApA7CIgIAANwMAIAZBqCBqQQApA6iIgIAANwMAIAZBoCBqQQApA6CIgIAANwMAIAZBgCBqQRhqQQApA5iIgIAANwMAIAZBgCBqQRBqQQApA5CIgIAANwMAIAZBgCBqQQhqQQApA4iIgIAANwMAIAZByCBqQgA3AwAgBkIANwPAICAGQsiS95X/zPmE6gA3A4AgIAZB+iBqIABBEHY6AAAgBkH5IGogAEEIdjoAACAGQfggaiAAOgAAIAZB8CBqQpOAgIAgNwMAIAZB7yBqIAJBGHY6AAAgBkHuIGogAkEQdjoAACAGQe0gaiACQQh2OgAAIAZB7CBqIAI6AAAgBkHrIGogA0EYdjoAACAGQeogaiADQRB2OgAAIAZB6SBqIANBCHY6AAAgBkHoIGogAzoAACAGQecgaiAFQRh2OgAAIAZB5iBqIAVBEHY6AAAgBkHlIGogBUEIdjoAACAGQeQgaiAFOgAAIAYgBDoA4CAgBkHjIGogBEEYdjoAACAGQeIgaiAEQRB2OgAAIAZB4SBqIARBCHY6AAAgBkKcgICAgAg3A+AhIAZB+yBqIABBGHY6AABBHCEDAkAgAEUNAANAAkAgA0GAAUcNACAGIAYpA8AgIg5CgAF8NwPAIAJAIA5CgH9UDQAgBiAGKQPIIEIBfDcDyCALQQAhAyAGQYAgakEAEIOAgIAACyAGIANBAWo2AuAhIAZBgCBqIANqQeAAaiAHQYCKgIAAai0AADoAACAGKALgISEDIAAgB0EBaiIHRw0ACyADQYABRw0AIAYgBikDwCAiDkKAAXw3A8AgAkAgDkKAf1QNACAGIAYpA8ggQgF8NwPIIAtBACEDIAZBgCBqQQAQg4CAgAALIAYgA0EBajYC4CEgBkGAIGogA2pB4ABqIAE6AAAgAUEIdiEHAkAgBigC4CEiA0GAAUcNACAGIAYpA8AgIg5CgAF8NwPAIAJAIA5CgH9UDQAgBiAGKQPIIEIBfDcDyCALQQAhAyAGQYAgakEAEIOAgIAACyABQRB2IQwgBiADQQFqNgLgISAGQYAgaiADakHgAGogBzoAAAJAIAYoAuAhIgNBgAFHDQAgBiAGKQPAICIOQoABfDcDwCACQCAOQoB/VA0AIAYgBikDyCBCAXw3A8ggC0EAIQMgBkGAIGpBABCDgICAAAsgAUEYdiEHIAYgA0EBajYC4CEgBkGAIGogA2pB4ABqIAw6AAACQCAGKALgISIDQYABRw0AIAYgBikDwCAiDkKAAXw3A8AgAkAgDkKAf1QNACAGIAYpA8ggQgF8NwPIIAtBACEDIAZBgCBqQQAQg4CAgAALIAYgA0EBajYC4CEgBkGAIGogA2pB4ABqIAc6AAACQCABRQ0AIABBgIqAgABqIQcDQAJAIAYoAuAhIgNBgAFHDQAgBiAGKQPAICIOQoABfDcDwCACQCAOQoB/VA0AIAYgBikDyCBCAXw3A8ggC0EAIQMgBkGAIGpBABCDgICAAAsgBiADQQFqNgLgISAGQYAgaiADakHgAGogBy0AADoAACAHQQFqIQcgAUF/aiIBDQALCwJAIAYoAuAhIgNBgAFHDQAgBiAGKQPAICIOQoABfDcDwCACQCAOQoB/VA0AIAYgBikDyCBCAXw3A8ggC0EAIQMgBkGAIGpBABCDgICAAAsgBiADQQFqNgLgISAGQYAgaiADakHgAGpBADoAAAJAIAYoAuAhIgNBgAFHDQAgBiAGKQPAICIOQoABfDcDwCACQCAOQoB/VA0AIAYgBikDyCBCAXw3A8ggC0EAIQMgBkGAIGpBABCDgICAAAsgBiADQQFqNgLgISAGQYAgaiADakHgAGpBADoAAAJAIAYoAuAhIgNBgAFHDQAgBiAGKQPAICIOQoABfDcDwCACQCAOQoB/VA0AIAYgBikDyCBCAXw3A8ggC0EAIQMgBkGAIGpBABCDgICAAAsgBiADQQFqNgLgISAGQYAgaiADakHgAGpBADoAAAJAIAYoAuAhIgNBgAFHDQAgBiAGKQPAICIOQoABfDcDwCACQCAOQoB/VA0AIAYgBikDyCBCAXw3A8ggC0EAIQMgBkGAIGpBABCDgICAAAsgBiADQQFqNgLgISAGQYAgaiADakHgAGpBADoAAAJAIAYoAuAhIgNBgAFHDQAgBiAGKQPAICIOQoABfDcDwCACQCAOQoB/VA0AIAYgBikDyCBCAXw3A8ggC0EAIQMgBkGAIGpBABCDgICAAAsgBiADQQFqNgLgISAGQYAgaiADakHgAGpBADoAAAJAIAYoAuAhIgNBgAFHDQAgBiAGKQPAICIOQoABfDcDwCACQCAOQoB/VA0AIAYgBikDyCBCAXw3A8ggC0EAIQMgBkGAIGpBABCDgICAAAsgBiADQQFqNgLgISAGQYAgaiADakHgAGpBADoAAAJAIAYoAuAhIgNBgAFHDQAgBiAGKQPAICIOQoABfDcDwCACQCAOQoB/VA0AIAYgBikDyCBCAXw3A8ggC0EAIQMgBkGAIGpBABCDgICAAAsgBiADQQFqNgLgIUEAIQAgBkGAIGogA2pB4ABqQQA6AAACQCAGKALgISIDQYABRw0AIAYgBikDwCAiDkKAAXw3A8AgAkAgDkKAf1QNACAGIAYpA8ggQgF8NwPIIAtBACEDIAZBgCBqQQAQg4CAgAALIAlBAnYhDCAGIANBAWo2AuAhIAZBgCBqIANqQeAAakEAOgAAIARBASAEQQFLGyEPIAZBgCBqIAZBgChqEISAgIAAA0BBACEDIAZBADYCwCggBiAAOgDEKCAGIABBGHY6AMcoIAYgAEEQdjoAxiggBiAAQQh2OgDFKCAGQYAgakGACCAGQYAoakHIABCFgICAACALIAAgCWxBCnRqIQFBACEHA0AgASAHQQN0aiAGQYAgaiADaikDADcDACAHQQFqIQcgA0EIaiIDQYAIRw0ACyAGQQE2AsAoIAZBgCBqQYAIIAZBgChqQcgAEIWAgIAAIAFBgAhqIQFBACEDQQAhBwNAIAEgB0EDdGogBkGAIGogA2opAwA3AwAgB0EBaiEHIANBCGoiA0GACEcNAAsgAEEBaiIAIA9HDQALQQAgAkECdDYCgKqAgABBAEEANgKEqoCAACACQQEgAkEBSxshECAJIAxrIREgCSAMQX9zaiESIA+tIRMgCa0hFCACrSEVIAitIRZBACEXA0AgF0EARyENQgAhGANAIBcgGKciA3IiCEEARyANIBhCAVZyIgdyIRlBACAMIBhCAXwiGqdsIBhCA1EbQQAgFxutIQ4gDCADbCIbQX9qIRwgCEVBAXQhHQJAAkAgB0EBcQ0AQgAhHgNAIAZBgBhqQQBBgAj8CwAgBkGAEGpBAEGACPwLACAGQgI3A6gQIAYgFTcDoBAgBiAWNwOYECAGIBg3A5AQIAYgHjcDiBBCACEfIB0hBwJAIBlBAXENAEIBIR8gBkIBNwOwECAGQYAYaiAGQYAQaiAGQYAIakEAEIaAgIAAIAZBgBhqIAZBgAhqIAZBgAhqQQAQhoCAgABBAiEHCwJAIAcgDE8NACAJIB6nIiBsIBtqIAdqIgNBACAJIAMgCXAbakF/aiEBA0AgAyAJcEEBRiEAAkAgB0H/AHEiAg0AIAYgH0IBfCIfNwOwECAGQYAYaiAGQYAQaiAGQYAIakEAEIaAgIAAIAZBgBhqIAZBgAhqIAZBgAhqQQAQhoCAgAALIANBf2ogASAAGyEBIAZBgAhqIAJBA3RqKQMAIiFCIIinIARwICAgCBshAgJAAkAgGEIAUg0AIAdBf2ohAAwBCwJAIB4gAq1SDQAgHCAHaiEADAELIBsgB0VrIQALIAsgAUEKdGogCyACIAlsQQp0aiAAQX9qrSAOfCAhQv////8PgyIhICF+QiCIIACtfkIgiH0gFIKnQQp0aiALIANBCnRqIA0QhoCAgAAgAUEBaiEBIANBAWohAyAHQQFqIgcgDEkNAAsLIB5CAXwiHiATUg0ADAILC0EAIQADQAJAAkAgGUEBcUUNACAdIQcMAQsgBiAfQgF8Ih83A7AQIAZBgBhqIAZBgBBqIAZBgAhqQQAQhoCAgAAgBkGAGGogBkGACGogBkGACGpBABCGgICAAEECIQcLAkAgByAMTw0AIAAgCWwgG2ogB2oiA0EAIAkgAyAJcBtqQX9qIQECQCAXRQ0AA0AgCyADQX9qIAEgAyAJcEEBRhsiAUEKdGoiAiALIAIpAwAiIUIgiKcgBHAgACAIGyICIAlsQQp0aiASIAdqIBEgB0VrIAIgAEYbIgJBf2qtIA58ICFC/////w+DIiEgIX5CIIggAq1+QiCIfSAUgqdBCnRqIAsgA0EKdGogDRCGgICAACABQQFqIQEgA0EBaiEDIAdBAWoiByAMSQ0ADAILCwNAIAsgA0F/aiABIAMgCXBBAUYbIiBBCnRqIiIpAwAiIUIgiKcgBHAgACAIGyECAkACQCAYUA0AAkAgAiAARg0AIBsgB0VrIQEMAgsgHCAHaiEBDAELIAdBf2ohAQsgIiALIAIgCWxBCnRqIAFBf2qtIA58ICFC/////w+DIiEgIX5CIIggAa1+QiCIfSAUgqdBCnRqIAsgA0EKdGogDRCGgICAACAgQQFqIQEgA0EBaiEDIAdBAWoiByAMSQ0ACwsgAEEBaiIAIA9HDQALC0EAQQAoAoSqgIAAQQFqNgKEqoCAACAaIRggGkIEUg0ACyAXQQFqIhcgEEcNAAsgBiALQYB4aiINIAlBCnRqQYAI/AoAAAJAIARBAkkNAEEBIQgDQCANIAhBAWoiCCAJbEEKdGohDEEAIQFBACEAA0AgBiABaiIDIAMpAwAgDCAAQQN0aiIHKQMAhTcDACADQQhqIgIgAikDACAHQQhqKQMAhTcDACADQRBqIgIgAikDACAHQRBqKQMAhTcDACADQRhqIgMgAykDACAHQRhqKQMAhTcDACAAQQRqIQAgAUEgaiIBQYAIRw0ACyAIIARHDQALC0EAIQMDQCAGQYAgaiADaiAGIANqKQMANwMAIANBCGoiA0GACEcNAAtBgIqAgAAgBSAGQYAgakGACBCFgICAAEEAIQcgC0EAIAr8CwALIAZB0ChqJICAgIAAIAcLkQkCAn8UfiOAgICAAEGAAWshAkEAIQMDQCACIANqIAAgA2pB4ABqKQAANwMAIANBCGoiA0GAAUcNAAtClIX5pcDKib5gQuv6htq/tfbBHyABGyEEIAApA0BC0YWa7/rPlIfRAIUhBSAAQcgAaikDAEKf2PnZwpHagpt/hSEGIAApAzghByAAKQMwIQggACkDKCEJIAApAyAhCiAAKQMYIQsgACkDECEMIAApAwghDSAAKQMAIQ5C8e30+KWn/aelfyEPQvnC+JuRo7Pw2wAhEEKr8NP0r+68tzwhEUK7zqqm2NDrs7t/IRJCiJLznf/M+YTqACETQQAhAwNAIA8gECAHIAt8IAIgA0HGiICAAGotAABBA3RqKQMAfCILhUIgiSIQfCIPIAeFQiiJIgcgC3wgAiADQceIgIAAai0AAEEDdGopAwB8IhQgEyAFIAogDnwgAiADQcCIgIAAai0AAEEDdGopAwB8IguFQiCJIgV8Ig4gCoVCKIkiCiALfCACIANBwYiAgABqLQAAQQN0aikDAHwiFSAFhUIwiSIFIA58Ig4gCoVCAYkiCnwgAiADQc6IgIAAai0AAEEDdGopAwB8IgsgESAEIAggDHwgAiADQcSIgIAAai0AAEEDdGopAwB8IgyFQiCJIgR8IhEgCIVCKIkiCCAMfCACIANBxYiAgABqLQAAQQN0aikDAHwiDCAEhUIwiSIWhUIgiSIEIBIgBiAJIA18IAIgA0HCiICAAGotAABBA3RqKQMAfCINhUIgiSIGfCISIAmFQiiJIgkgDXwgAiADQcOIgIAAai0AAEEDdGopAwB8Ig0gBoVCMIkiBiASfCIXfCISIAqFQiiJIgogC3wgAiADQc+IgIAAai0AAEEDdGopAwB8IgsgBIVCMIkiBCASfCISIAqFQgGJIQogFCAQhUIwiSIQIA98Ig8gB4VCAYkiByAMfCACIANBzIiAgABqLQAAQQN0aikDAHwiDCAGhUIgiSIGIA58Ig4gB4VCKIkiByAMfCACIANBzYiAgABqLQAAQQN0aikDAHwiDCAGhUIwiSIGIA58IhMgB4VCAYkhByAWIBF8Ig4gCIVCAYkiCCANfCACIANByoiAgABqLQAAQQN0aikDAHwiDSAFhUIgiSIFIA98Ig8gCIVCKIkiCCANfCACIANBy4iAgABqLQAAQQN0aikDAHwiDSAFhUIwiSIFIA98Ig8gCIVCAYkhCCAXIAmFQgGJIgkgFXwgAiADQciIgIAAai0AAEEDdGopAwB8IhEgEIVCIIkiECAOfCIUIAmFQiiJIgkgEXwgAiADQcmIgIAAai0AAEEDdGopAwB8Ig4gEIVCMIkiECAUfCIRIAmFQgGJIQkgA0EQaiIDQcABRw0ACyAAIA4gACkDAIUgE4U3AwAgACANIAApAwiFIBKFNwMIIAAgDCAAKQMQhSARhTcDECAAIAsgACkDGIUgD4U3AxggACAKIAApAyCFIAWFNwMgIAAgCSAAKQMohSAGhTcDKCAAIAggACkDMIUgBIU3AzAgACAHIAApAziFIBCFNwM4C5IDBQF/AX4BfwF+BH8jgICAgABBwABrIgIkgICAgAAgACAAKQNAIgMgACgC4AEiBK18IgU3A0ACQCAFIANaDQAgAEHIAGoiBiAGKQMAQgF8NwMACwJAIARB/wBLDQAgBEH/AHMhBwJAAkBBACAEa0EDcSIIDQAgBCEGDAELIABB4ABqIQkDQCAAIARBAWoiBjYC4AEgCSAEakEAOgAAIAYhBCAIQX9qIggNAAsLIAdBA0kNAANAIAAgBkEBajYC4AEgACAGaiIEQeAAakEAOgAAIAAgBkECajYC4AEgBEHhAGpBADoAACAAIAZBA2o2AuABIARB4gBqQQA6AAAgACAGQQRqIgY2AuABIARB4wBqQQA6AAAgBkGAAUcNAAsLIABBARCDgICAACACIAApAwA3AwAgAiAAKQMINwMIIAIgACkDEDcDECACIAApAxg3AxggAiAAKQMgNwMgIAIgACkDKDcDKCACIAApAzA3AzAgAiAAKQM4NwM4IAEgAiAAKALkAfwKAAAgAkHAAGokgICAgAALng4DBH8Bfgh/I4CAgIAAQdAEayIEJICAgIAAIAFBGHYhBSABQRB2IQYgAUEIdiEHAkACQCABQcAASw0AIARBuAFqQQApA7iIgIAANwMAIARBsAFqQQApA7CIgIAANwMAIARBqAFqQQApA6iIgIAANwMAIARBoAFqQQApA6CIgIAANwMAIARBgAFqQRhqQQApA5iIgIAANwMAIARBgAFqQRBqQQApA5CIgIAANwMAIARBgAFqQQhqQQApA4iIgIAANwMAIARByAFqQgA3AwAgBEIANwPAASAEIAGtQoiS95X/zPmE6gCFNwOAASAEQeIBaiAGOgAAIARB4QFqIAc6AAAgBEHjAWogBToAAEEEIQUgBEEENgLgAiAEIAE2AuQCIAQgAToA4AECQCADRQ0AIANBf2ohAwNAAkAgBUGAAUcNACAEIAQpA8ABIghCgAF8NwPAAQJAIAhCgH9UDQAgBCAEKQPIAUIBfDcDyAELQQAhBSAEQYABakEAEIOAgIAACyAEIAVBAWo2AuACIARBgAFqIAVqQeAAaiACLQAAOgAAIANFDQEgAkEBaiECIANBf2ohAyAEKALgAiEFDAALCyAEQYABaiAAEISAgIAADAELIARBgAFqQQhqQQApA4iIgIAANwMAIARBgAFqQRBqQQApA5CIgIAANwMAIARBgAFqQRhqQQApA5iIgIAANwMAIARBgAFqQSBqQQApA6CIgIAANwMAIARBqAFqQQApA6iIgIAANwMAIARBsAFqQQApA7CIgIAANwMAIARBuAFqQQApA7iIgIAANwMAIARByAFqQgA3AwAgBELIkveV/8z5hOoANwOAASAEQgA3A8ABIARB4gFqIAY6AAAgBEHhAWogBzoAACAEQeMBaiAFOgAAIARChICAgIAINwPgAiAEIAE6AOABAkAgA0UNACADQX9qIQNBBCEFA0ACQCAFQYABRw0AIAQgBCkDwAEiCEKAAXw3A8ABAkAgCEKAf1QNACAEIAQpA8gBQgF8NwPIAQtBACEFIARBgAFqQQAQg4CAgAALIAQgBUEBajYC4AIgBEGAAWogBWpB4ABqIAItAAA6AAAgA0UNASACQQFqIQIgA0F/aiEDIAQoAuACIQUMAAsLIARBgAFqIARBwABqEISAgIAAIABBCGogBCkDSDcAACAAIAQpA0A3AAAgAEEYaiAEQcAAakEYaiIJKQMANwAAIABBEGogBEHAAGpBEGoiCikDADcAACAAQSBqIQNBAiEAAkAgAUEfakEFdkF+aiIHQQJJDQAgBEHoAmpBwABqIQYgBEGgA2ohCyAEQZgDaiEMIARBkANqIQ0gBEHoAmpBIGohDiAEQegCakEYaiEPIARB6AJqQRBqIRADQCAGQgA3AwBBACECIAtBACkDuIiAgAA3AwAgDEEAKQOwiICAADcDACANQQApA6iIgIAANwMAIA5BACkDoIiAgAA3AwAgD0EAKQOYiICAADcDACAQQQApA5CIgIAANwMAIARB6AJqQQhqQQApA4iIgIAANwMAIAZBCGpCADcDACAEQQA2AsgEIARCyJL3lf/M+YTqADcD6AIgBEHAADYCzARBACEFA0ACQCACQYABRw0AIAQgBCkDqAMiCEKAAXw3A6gDAkAgCEKAf1QNACAEIAQpA7ADQgF8NwOwAwtBACECIARB6AJqQQAQg4CAgAALIAQgAkEBajYCyAQgBEHoAmogAmpB4ABqIARBwABqIAVqLQAAOgAAAkAgBUE/Rg0AIAVBAWohBSAEKALIBCECDAELCyAEQegCaiAEQcAAahCEgICAACADQQhqIAQpA0g3AAAgAyAEKQNANwAAIANBGGogCSkDADcAACADQRBqIAopAwA3AAAgA0EgaiEDIAAgB0YhAiAAQQFqIQAgAkUNAAsLQQAhAiAEQaADakEAKQO4iICAADcDACAEQZgDakEAKQOwiICAADcDACAEQZADakEAKQOoiICAADcDACAEQYgDakEAKQOgiICAADcDACAEQegCakEYakEAKQOYiICAADcDACAEQegCakEQakEAKQOQiICAADcDACAEQegCakEIakEAKQOIiICAADcDACAEQbADakIANwMAIARBADYCyAQgBEIANwOoAyAEIAEgB0EFdGsiAK1CiJL3lf/M+YTqAIU3A+gCIAQgADYCzARBACEFA0ACQCACQYABRw0AIAQgBCkDqAMiCEKAAXw3A6gDAkAgCEKAf1QNACAEIAQpA7ADQgF8NwOwAwtBACECIARB6AJqQQAQg4CAgAALIAQgAkEBajYCyAQgBEHoAmogAmpB4ABqIARBwABqIAVqLQAAOgAAAkAgBUE/Rg0AIAVBAWohBSAEKALIBCECDAELCyAEQegCaiAEEISAgIAAIAMgBCAA/AoAAAsgBEHQBGokgICAgAAL1RkUBX8FfgF/AX4BfwF+AX8BfgF/An4BfwF+AX8DfgF/AX4BfwF+AX8DfiOAgICAAEGAEGsiBCSAgICAAEEAIQUDQCAEQYAIaiAFaiIGIAAgBWoiBykDACABIAVqIggpAwCFNwMAIAZBCGogB0EIaikDACAIQQhqKQMAhTcDACAFQRBqIgVBgAhHDQALIAQgBEGACGpBgAj8CgAAAkAgA0UNAEGAeCEFA0AgBCAFaiIGQYAIaiIHIAcpAwAgAiAFaiIHQYAIaikDAIU3AwAgBkGICGoiCCAIKQMAIAdBiAhqKQMAhTcDACAGQZAIaiIIIAgpAwAgB0GQCGopAwCFNwMAIAZBmAhqIgYgBikDACAHQZgIaikDAIU3AwAgBUEgaiIFDQALC0EAIQYDQCAEQYAIaiAGaiIFIAVBOGoiBykDACIJIAVBGGoiCCkDACIKfCAKQgGGQv7///8fgyAJQv////8Pg358IgogBUH4AGoiASkDAIVCIIkiCyAFQdgAaiIAKQMAIgx8IAxCAYZC/v///x+DIAtC/////w+DfnwiDCAJhUIoiSIJIAp8IAlC/////w+DIApCAYZC/v///x+DfnwiCiALhUIwiSILIAVBKGoiAykDACINIAVBCGoiDikDACIPfCAPQgGGQv7///8fgyANQv////8Pg358Ig8gBUHoAGoiECkDAIVCIIkiESAFQcgAaiISKQMAIhN8IBNCAYZC/v///x+DIBFC/////w+DfnwiEyANhUIoiSINIA98IA1C/////w+DIA9CAYZC/v///x+DfnwiDyARhUIwiSIRIBN8IBFC/////w+DIBNCAYZC/v///x+DfnwiEyANhUIBiSINIAVBIGoiFCkDACIVIAUpAwAiFnwgFkIBhkL+////H4MgFUL/////D4N+fCIWIAVB4ABqIhcpAwCFQiCJIhggBUHAAGoiGSkDACIafCAaQgGGQv7///8fgyAYQv////8Pg358IhogFYVCKIkiFSAWfCAVQv////8PgyAWQgGGQv7///8fg358IhZ8IA1C/////w+DIBZCAYZC/v///x+DfnwiG4VCIIkiHCAFQTBqIh0pAwAiHiAFQRBqIh8pAwAiIHwgIEIBhkL+////H4MgHkL/////D4N+fCIgIAVB8ABqIiEpAwCFQiCJIiIgBUHQAGoiBSkDACIjfCAjQgGGQv7///8fgyAiQv////8Pg358IiMgHoVCKIkiHiAgfCAeQv////8PgyAgQgGGQv7///8fg358IiAgIoVCMIkiIiAjfCAiQv////8PgyAjQgGGQv7///8fg358IiN8IBxC/////w+DICNCAYZC/v///x+DfnwiJCANhUIoiSINIBt8IA1C/////w+DIBtCAYZC/v///x+DfnwiGzcDACABIBsgHIVCMIkiGzcDACAFIBsgJHwgG0L/////D4MgJEIBhkL+////H4N+fCIbNwMAIAMgGyANhUIBiTcDACAXIAsgDHwgC0L/////D4MgDEIBhkL+////H4N+fCILICMgHoVCAYkiDCAPfCAMQv////8PgyAPQgGGQv7///8fg358Ig0gFiAYhUIwiSIPhUIgiSIWfCALQgGGQv7///8fgyAWQv////8Pg358IhggDIVCKIkiDCANfCAMQv////8PgyANQgGGQv7///8fg358IhsgFoVCMIkiDTcDACAOIBs3AwAgACANIBh8IA1C/////w+DIBhCAYZC/v///x+DfnwiDTcDACAdIA0gDIVCAYk3AwAgECALIAmFQgGJIgkgIHwgCUL/////D4MgIEIBhkL+////H4N+fCILIBGFQiCJIgwgDyAafCAPQv////8PgyAaQgGGQv7///8fg358Ig18IAxC/////w+DIA1CAYZC/v///x+DfnwiDyAJhUIoiSIJIAt8IAlC/////w+DIAtCAYZC/v///x+DfnwiESAMhUIwiSILNwMAIB8gETcDACAZIAsgD3wgC0L/////D4MgD0IBhkL+////H4N+fCILNwMAIAcgCyAJhUIBiTcDACAhIAogDSAVhUIBiSIJfCAKQgGGQv7///8fgyAJQv////8Pg358IgogIoVCIIkiCyATfCALQv////8PgyATQgGGQv7///8fg358IgwgCYVCKIkiCSAKfCAJQv////8PgyAKQgGGQv7///8fg358Ig0gC4VCMIkiCjcDACAIIA03AwAgEiAKIAx8IApC/////w+DIAxCAYZC/v///x+DfnwiCjcDACAUIAogCYVCAYk3AwAgBkGAAWoiBkGACEcNAAtBACEGA0AgBEGACGogBmoiBSAFQYgDaiIHKQMAIgkgBUGIAWoiCCkDACIKfCAKQgGGQv7///8fgyAJQv////8Pg358IgogBUGIB2oiASkDAIVCIIkiCyAFQYgFaiIAKQMAIgx8IAxCAYZC/v///x+DIAtC/////w+DfnwiDCAJhUIoiSIJIAp8IAlC/////w+DIApCAYZC/v///x+DfnwiCiALhUIwiSILIAVBiAJqIgMpAwAiDSAFQQhqIg4pAwAiD3wgD0IBhkL+////H4MgDUL/////D4N+fCIPIAVBiAZqIhApAwCFQiCJIhEgBUGIBGoiEikDACITfCATQgGGQv7///8fgyARQv////8Pg358IhMgDYVCKIkiDSAPfCANQv////8PgyAPQgGGQv7///8fg358Ig8gEYVCMIkiESATfCARQv////8PgyATQgGGQv7///8fg358IhMgDYVCAYkiDSAFQYACaiIUKQMAIhUgBSkDACIWfCAWQgGGQv7///8fgyAVQv////8Pg358IhYgBUGABmoiFykDAIVCIIkiGCAFQYAEaiIZKQMAIhp8IBpCAYZC/v///x+DIBhC/////w+DfnwiGiAVhUIoiSIVIBZ8IBVC/////w+DIBZCAYZC/v///x+DfnwiFnwgDUL/////D4MgFkIBhkL+////H4N+fCIbhUIgiSIcIAVBgANqIh0pAwAiHiAFQYABaiIfKQMAIiB8ICBCAYZC/v///x+DIB5C/////w+DfnwiICAFQYAHaiIhKQMAhUIgiSIiIAVBgAVqIgUpAwAiI3wgI0IBhkL+////H4MgIkL/////D4N+fCIjIB6FQiiJIh4gIHwgHkL/////D4MgIEIBhkL+////H4N+fCIgICKFQjCJIiIgI3wgIkL/////D4MgI0IBhkL+////H4N+fCIjfCAcQv////8PgyAjQgGGQv7///8fg358IiQgDYVCKIkiDSAbfCANQv////8PgyAbQgGGQv7///8fg358Ihs3AwAgASAbIByFQjCJIhs3AwAgBSAbICR8IBtC/////w+DICRCAYZC/v///x+DfnwiGzcDACADIBsgDYVCAYk3AwAgFyALIAx8IAtC/////w+DIAxCAYZC/v///x+DfnwiCyAjIB6FQgGJIgwgD3wgDEL/////D4MgD0IBhkL+////H4N+fCINIBYgGIVCMIkiD4VCIIkiFnwgC0IBhkL+////H4MgFkL/////D4N+fCIYIAyFQiiJIgwgDXwgDEL/////D4MgDUIBhkL+////H4N+fCIbIBaFQjCJIg03AwAgDiAbNwMAIAAgDSAYfCANQv////8PgyAYQgGGQv7///8fg358Ig03AwAgHSANIAyFQgGJNwMAIBAgCyAJhUIBiSIJICB8IAlC/////w+DICBCAYZC/v///x+DfnwiCyARhUIgiSIMIA8gGnwgD0L/////D4MgGkIBhkL+////H4N+fCINfCAMQv////8PgyANQgGGQv7///8fg358Ig8gCYVCKIkiCSALfCAJQv////8PgyALQgGGQv7///8fg358IhEgDIVCMIkiCzcDACAfIBE3AwAgGSALIA98IAtC/////w+DIA9CAYZC/v///x+DfnwiCzcDACAHIAsgCYVCAYk3AwAgISAKIA0gFYVCAYkiCXwgCkIBhkL+////H4MgCUL/////D4N+fCIKICKFQiCJIgsgE3wgC0L/////D4MgE0IBhkL+////H4N+fCIMIAmFQiiJIgkgCnwgCUL/////D4MgCkIBhkL+////H4N+fCINIAuFQjCJIgo3AwAgCCANNwMAIBIgCiAMfCAKQv////8PgyAMQgGGQv7///8fg358Igo3AwAgFCAKIAmFQgGJNwMAIAZBEGoiBkGAAUcNAAtBgHghBQNAIAIgBWoiBkGACGogBCAFaiIHQYAIaikDACAEQYAIaiAFaiIIQYAIaikDAIU3AwAgBkGICGogB0GICGopAwAgCEGICGopAwCFNwMAIAVBEGoiBQ0ACyAEQYAQaiSAgICAAAuGAwIDfwF+I4CAgIAAQbACayICJICAgIAAIAJBkAFqQgA3AwBBACEDIAJBADYCqAIgAkGAAWpBACkDuIiAgAA3AwAgAkH4AGpBACkDsIiAgAA3AwAgAkHwAGpBACkDqIiAgAA3AwAgAkHoAGpBACkDoIiAgAA3AwAgAkHgAGpBACkDmIiAgAA3AwAgAkHYAGpBACkDkIiAgAA3AwAgAkHQAGpBACkDiIiAgAA3AwAgAkIANwOIASACIAGtQoiS95X/zPmE6gCFNwNIIAIgATYCrAICQCAARQ0AA0ACQCACKAKoAiIEQYABRw0AIAIgAikDiAEiBUKAAXw3A4gBAkAgBUKAf1QNACACIAIpA5ABQgF8NwOQAQtBACEEIAJByABqQQAQg4CAgAALIAIgBEEBajYCqAIgAkHIAGogBGpB4ABqIANBgIqAgABqLQAAOgAAIAAgA0EBaiIDRw0ACwsgAkHIAGogAhCEgICAAEGAioCAACACIAH8CgAAIAJBsAJqJICAgIAACwuIAgEAQYAIC4ACCMm882fmCWo7p8qEha5nuyv4lP5y82488TYdXzr1T6XRguatf1IOUR9sPiuMaAWba71B+6vZgx95IX4TGc3gWwABAgMEBQYHCAkKCwwNDg8OCgQICQ8NBgEMAAILBwUDCwgMAAUCDw0KDgMGBwEJBAcJAwENDAsOAgYFCgQADwgJAAUHAgQKDw4BCwwGCAMNAgwGCgALCAMEDQcFDw4BCQwFAQ8ODQQKAAcGAwkCCAsNCwcODAEDCQUADwQIBgIKBg8OCQsDAAgMAg0HAQQKBQoCCAQHBgEFDwsJDgMMDQAAAQIDBAUGBwgJCgsMDQ4PDgoECAkPDQYBDAACCwcFAwCGAQRuYW1lAAwLYXJnb24yLndhc20BUQgABmlvX3B0cgEIcHJvZ3Jlc3MCCGFyZ29uMmlkAwtiMl9jb21wcmVzcwQIYjJfZmluYWwFBmhwcmltZQYKZmlsbF9ibG9jawcHYmxha2UyYgcSAQAPX19zdGFja19wb2ludGVyCQoBAAcucm9kYXRhADgJcHJvZHVjZXJzAQxwcm9jZXNzZWQtYnkBDFVidW50dSBjbGFuZxExOC4xLjMgKDF1YnVudHUxKQA5D3RhcmdldF9mZWF0dXJlcwMrC2J1bGstbWVtb3J5Kw9tdXRhYmxlLWdsb2JhbHMrCHNpZ24tZXh0";
 const { Vault, VaultError, IntegrityError, ENTRY_TYPES, ROLE_LABELS } = N2V;
 
@@ -1006,6 +1025,7 @@ const ICONS = {
   settings: "M12 15a3 3 0 1 0 0-6a3 3 0 1 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
   key: "M15 7a4 4 0 1 1-3.5 6L5 19.5V22H2v-3l6.5-6.5A4 4 0 0 1 15 7zM16 8h.01", dice: "M4 4h16v16H4zM8.5 8.5h.01M15.5 15.5h.01M15.5 8.5h.01M8.5 15.5h.01M12 12h.01",
   link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1", clip: "M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7",
+  finger: "M12 11v4a6 6 0 0 1-1 3.5M8.5 7.5A5 5 0 0 1 17 11v2a12 12 0 0 1-.6 3.5M7 11a5 5 0 0 1 .4-2M6.5 15.5A10 10 0 0 0 7 13v-2M9.5 19.5A9 9 0 0 0 9.5 11a2.5 2.5 0 0 1 5 0v1.5M14.4 20a14 14 0 0 0 .1-4.5M4.5 9a8 8 0 0 1 15 2v2M19.5 16.5v.5",
   download: "M12 4v12M7 11l5 5 5-5M4 20h16", file: "M14 3H6v18h12V7zM14 3v4h4",
 };
 function icon(n, cls) {
@@ -1225,6 +1245,49 @@ async function importVault() {
 }
 
 // ------------------------------------------------------------------ Anmeldung
+// ------------------------------------------------------------------ Fingerabdruck (WebAuthn PRF)
+// Der Fingerabdruck gibt über einen Passkey des Handys einen Schlüssel frei (PRF). Damit ist der private Schlüssel des
+// Benutzers verschlüsselt auf dem Gerät gespeichert. Ohne Fingerabdruck/Gerätesperre ist er nicht lesbar.
+const BIO_DAYS = 7;   // danach wieder einmal Master-Passwort + Keyfile
+const bioId = (vid, u) => `bio:${vid}:${u}`;
+const bioAad = (vid, u) => `bio:${vid}:${u}:v1`;
+const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
+const bioAvailable = () => !!(window.isSecureContext && window.PublicKeyCredential && navigator.credentials);
+const bioKeyFrom = (prf, salt) => N2V.hkdf(new Uint8Array(prf), N2V.utf8("xitel-tresor/bio/v1"), salt);
+async function bioGetPrf(credId, salt) {
+  const a = await navigator.credentials.get({ publicKey: { challenge: rnd(32), rpId: location.hostname, timeout: 60000,
+    allowCredentials: [{ type: "public-key", id: credId }], userVerification: "required", extensions: { prf: { eval: { first: salt } } } } });
+  const r = a && a.getClientExtensionResults().prf;
+  if (!r || !r.results || !r.results.first) throw new VaultError("Dieses Handy kann den Fingerabdruck-Schlüssel nicht bereitstellen (Chrome aktualisieren).");
+  return r.results.first;
+}
+async function bioRecord(vid, u) {
+  const r = u ? await sget(bioId(vid, u)) : null;
+  if (!r) return null;
+  r.expired = Date.now() - r.set > BIO_DAYS * 86400000;
+  return r;
+}
+async function bioEnable() {
+  if (!bioAvailable()) throw new VaultError("Fingerabdruck geht nur, wenn die App über HTTPS installiert ist.");
+  if (V.policy.allow_remember_keyfile === false) throw new VaultError("Die Sicherheitsrichtlinie erlaubt kein vereinfachtes Entsperren.");
+  const salt = rnd(32);
+  const cred = await navigator.credentials.create({ publicKey: {
+    rp: { name: "xiTel Passwort Tresor", id: location.hostname },
+    user: { id: rnd(16), name: `${V.user} · Tresor`, displayName: `${V.user} (xiTel Passwort Tresor)` },
+    challenge: rnd(32), timeout: 60000,
+    pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+    authenticatorSelection: { authenticatorAttachment: "platform", residentKey: "preferred", userVerification: "required" },
+    extensions: { prf: { eval: { first: salt } } } } });
+  const ext = cred.getClientExtensionResults().prf;
+  if (!ext || ext.enabled === false) throw new VaultError("Dieses Handy unterstützt Fingerabdruck für Web-Apps noch nicht (Chrome aktualisieren).");
+  const id = new Uint8Array(cred.rawId);
+  const prf = ext.results && ext.results.first ? ext.results.first : await bioGetPrf(id, salt);
+  const blob = await N2V.aeadEnc(bioKeyFrom(prf, salt), new Uint8Array(V.priv), bioAad(V.vid, V.user));
+  await sset(bioId(V.vid, V.user), { id: N2V.b64e(id), salt: N2V.b64e(salt), blob, pub: V.doc.users[V.user].pub, set: Date.now() });
+  V.log("biometric_enabled", V.user, "ok", { device: "mobil" }); await persist(false);
+}
+async function bioDisable(vid, u) { await sset(bioId(vid, u), undefined); }
+
 let LOGINV = null;
 async function renderLogin(notice) {
   LOGINV = null;
@@ -1280,7 +1343,49 @@ async function renderLogin(notice) {
       rememberRow.classList.toggle("hidden", !allowRemember);
     }
   }
-  user.addEventListener("change", refreshKf);
+  const bioBtn = h("button", { class: "btn pri block hidden", type: "button", style: "margin-bottom:14px" }, icon("finger"), "Mit Fingerabdruck entsperren");
+  const bioNote = h("p", { class: "note hidden" });
+  async function refreshBio() {
+    const u = user.value.trim(), r = bioAvailable() && allowRemember ? await bioRecord(v.vid, u) : null;
+    bioBtn.classList.toggle("hidden", !r || r.expired);
+    bioNote.classList.toggle("hidden", !(r && r.expired));
+    bioNote.textContent = r && r.expired ? `Fingerabdruck: Bitte einmal mit Master-Passwort entsperren (alle ${BIO_DAYS} Tage nötig).` : "";
+    return r;
+  }
+  bioBtn.onclick = async () => {
+    const u = user.value.trim();
+    err.textContent = "";
+    try {
+      const r = await bioRecord(v.vid, u);
+      if (!r || r.expired) return refreshBio();
+      const salt = N2V.b64d(r.salt);
+      const prf = await bioGetPrf(N2V.b64d(r.id), salt);
+      let priv;
+      try { priv = await N2V.aeadDec(bioKeyFrom(prf, salt), r.blob, bioAad(v.vid, u)); }
+      catch (x) { await bioDisable(v.vid, u); refreshBio(); throw new VaultError("Fingerabdruck-Daten passen nicht mehr – bitte mit Master-Passwort entsperren und neu einrichten."); }
+      bioBtn.disabled = true;
+      const vv = Vault.parse(STORE.text); LOGINV = vv;
+      try { await vv.unlockWithPriv(u, priv, "biometric"); }
+      catch (x) {
+        if (x instanceof IntegrityError && /Sitzung ungültig/.test(x.message)) {
+          await bioDisable(v.vid, u); refreshBio();
+          throw new VaultError("Das Master-Passwort oder Konto wurde am PC neu angelegt – bitte mit Master-Passwort entsperren und Fingerabdruck neu einrichten.");
+        }
+        throw x;
+      }
+      SETTINGS.user = u; await sset("settings", SETTINGS);
+      V = vv; LOGINV = null; touch();
+      await persist(false);
+      renderMain();
+      const warn = V.mustRotate();
+      if (warn) snack(`${warn} – bitte am PC ändern.`, true);
+    } catch (x) {
+      bioBtn.disabled = false;
+      if (x && (x.name === "NotAllowedError" || x.name === "AbortError")) return;   // abgebrochen
+      err.textContent = errMsg(x);
+    }
+  };
+  user.addEventListener("change", () => { refreshKf(); refreshBio(); });
   const err = h("div", { class: "err", role: "alert" });
   const go = h("button", { class: "btn pri block", type: "submit", style: "margin-top:14px" }, icon("lock"), "Entsperren");
   const form = h("form", { autocomplete: "on" },
@@ -1297,6 +1402,7 @@ async function renderLogin(notice) {
       h("div", { class: "kfbox" }, h("div", { class: "fi" }, icon("key")), kfText, kfBtn),
       rememberRow),
     err, go);
+  wrap.append(bioBtn);
   const hints = h("div");
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
@@ -1315,11 +1421,18 @@ async function renderLogin(notice) {
       pw.value = "";
       if (remember.checked && kfSource === "file" && allowRemember) await sset(`kf:${vv.vid}:${u}`, N2V.b64e(kfHash));
       SETTINGS.user = u; await sset("settings", SETTINGS);
+      const br = await bioRecord(vv.vid, u);   // Master-Passwort bestätigt: Fingerabdruck wieder für BIO_DAYS gültig
+      if (br) { delete br.expired; br.set = Date.now(); await sset(bioId(vv.vid, u), br); }
       V = vv; LOGINV = null; touch();
       await persist(false);
       renderMain();
       const warn = V.mustRotate();
       if (warn) snack(`${warn} – bitte am PC ändern.`, true);
+      else if (!br && bioAvailable() && allowRemember && !SETTINGS.bioAsked) {
+        SETTINGS.bioAsked = true; await sset("settings", SETTINGS);
+        if (await confirmDlg("Mit Fingerabdruck entsperren?", `Dann genügt künftig der Fingerabdruck. Das Master-Passwort braucht es nur alle ${BIO_DAYS} Tage. Jederzeit änderbar unter Einstellungen.`, "Einrichten"))
+          try { await bioEnable(); snack("Fingerabdruck eingerichtet."); } catch (x) { console.warn("Fingerabdruck:", x && x.name, x && x.message); if (!(x && x.name === "NotAllowedError")) snack(errMsg(x), true); }
+      }
     } catch (e) {
       if (LOGINV && LOGINV.forgetKeyfileRequested) { await sset(`kf:${LOGINV.vid}:${u}`, undefined); refreshKf(); }
       await persistRaw();
@@ -1333,9 +1446,10 @@ async function renderLogin(notice) {
       go.disabled = false; go.replaceChildren(icon("lock"), "Entsperren");
     }
   });
-  wrap.append(form, hints, h("p", { class: "note", text: `Version ${APP_VERSION} · alle Daten bleiben auf diesem Gerät.` }));
+  wrap.append(form, bioNote, hints, h("p", { class: "note", text: `Version ${APP_VERSION} · alle Daten bleiben auf diesem Gerät.` }));
   await refreshKf();
-  (user.value ? pw : user).focus();
+  const bio = await refreshBio();
+  if (bio && !bio.expired) bioBtn.focus(); else (user.value ? pw : user).focus();
 }
 async function removeVault() {
   const ok = await confirmDlg("Tresor vom Gerät entfernen?",
@@ -1759,6 +1873,25 @@ function lockedSection() {
   wrap.append(h("div", { class: "sect", text: "Gesperrte Benutzer (nur dieses Handy)" }), box);
   return wrap;
 }
+function bioSection() {
+  if (!bioAvailable() || V.policy.allow_remember_keyfile === false) return null;
+  const wrap = h("div");
+  (async () => {
+    const r = await bioRecord(V.vid, V.user);
+    const redraw = () => { const n = bioSection(); if (n) wrap.replaceWith(n); };
+    wrap.append(h("div", { class: "sect", text: "Entsperren" }), h("div", { class: "card" },
+      h("button", { class: "row", onclick: async () => {
+        try {
+          if (r) { await bioDisable(V.vid, V.user); V.log("biometric_disabled", V.user, "ok", { device: "mobil" }); await persist(false); snack("Fingerabdruck ausgeschaltet."); }
+          else { await bioEnable(); snack("Fingerabdruck eingerichtet."); }
+          redraw();
+        } catch (x) { if (!(x && x.name === "NotAllowedError")) snack(errMsg(x), true); }
+      } }, h("div", { class: "fi" }, icon("finger")),
+        h("div", { class: "t" }, h("b", { text: r ? "Fingerabdruck ausschalten" : "Mit Fingerabdruck entsperren" }),
+          h("span", { text: r ? `Eingerichtet · Master-Passwort alle ${BIO_DAYS} Tage` : `Master-Passwort nur noch alle ${BIO_DAYS} Tage nötig` })))));
+  })();
+  return wrap;
+}
 function openSettings() {
   const main = h("main");
   const sheet = h("div", { class: "sheet" }, sheetBar("Einstellungen"), main);
@@ -1778,6 +1911,7 @@ function openSettings() {
       h("div", { class: "kv" }, h("div", { class: "t" }, h("span", { text: "Integrität (Audit-Kette)" }), h("div", { style: `color:var(${ok ? "--ok" : "--bad"})`, text: msg }))),
       h("div", { class: "kv" }, h("div", { class: "t" }, h("span", { text: "Verschlüsselung" }),
         h("div", { class: "small", text: `AES-256-GCM (${N2V.usesSubtle() ? "WebCrypto" : "JavaScript"}), X25519, Argon2id ${V.policy.kdf.memory_cost / 1024} MiB` })))),
+    bioSection(),
     h("div", { class: "card" },
       h("button", { class: "row", onclick: async () => { await sset(`kf:${V.vid}:${V.user}`, undefined); snack("Gemerktes Keyfile entfernt."); } },
         h("div", { class: "fi" }, icon("key")), h("div", { class: "t" }, h("b", { text: "Gemerktes Keyfile vergessen" }), h("span", { text: "Beim nächsten Entsperren Keyfile neu wählen" }))),
