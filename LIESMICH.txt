@@ -1,0 +1,44 @@
+xiTel Passwort Tresor mobil (Android) - Kurzanleitung
+==========================================
+
+Was ist das?
+  Eine Web-App fuer das Handy, die mit einer KOPIE der Tresordatei (tresor.n2v)
+  arbeitet: ansehen, kopieren, Einmalcodes (2FA), Eintraege anlegen/aendern/loeschen,
+  Anhaenge. Alles wird auf dem Handy entschluesselt - die App sendet nichts ins Internet.
+
+1) App aufs Handy bringen (einmalig, IT)
+  Empfohlen: Den Inhalt DIESES Ordners auf einen HTTPS-Webserver legen, den nur die IT
+  aendern kann (z. B. Intranet-Server/IIS oder GitHub Pages). Dann am Handy in Chrome
+  die Adresse .../index.html oeffnen und im Chrome-Menue "App installieren" bzw.
+  "Zum Startbildschirm hinzufuegen" waehlen. Danach laeuft sie auch offline.
+  Wichtig: Wer den Webserver aendern kann, kann die App veraendern. Nur einen
+  vertrauenswuerdigen, von der IT kontrollierten Speicherort verwenden.
+
+  Notloesung ohne Server: index.html aufs Handy kopieren und mit Chrome oeffnen.
+  Je nach Android-Version merkt sich die App dann den Tresor nicht dauerhaft.
+
+2) Tresor aufs Handy
+  tresor.n2v und das eigene Keyfile (z. B. alice.key) per USB-Kabel oder Quick Share
+  aufs Handy kopieren. In der App "Tresordatei oeffnen" -> Datei waehlen.
+  Benutzer + Master-Passwort eingeben, Keyfile waehlen ("Keyfile auf diesem Geraet
+  merken" spart das kuenftig). Danach kann die Keyfile-Datei am Handy geloescht werden.
+
+3) Aenderungen zurueck auf den PC (ab Version 2.9.0: Zusammenfuehren)
+  Menue (drei Punkte) -> "Exportieren" -> "Teilen ..." -> OneDrive -> den Ordner
+  waehlen, in dem tresor.n2v liegt. Den Dateinamen (tresor-handy-NAME-DATUM.n2v)
+  nicht aendern.
+  Der PC-Tresor dieses Benutzers findet die Datei, sobald er entsperrt ist, uebernimmt
+  neue, geaenderte und geloeschte Eintraege und loescht die Handy-Datei danach.
+  Die tresor.n2v wird dabei NICHT ersetzt - Aenderungen der anderen bleiben erhalten.
+  Wurde ein Eintrag am PC und am Handy geaendert, gewinnt die neuere Aenderung; das
+  aeltere Kennwort bleibt im Kennwortverlauf.
+  Liegt der Export woanders: am PC Einstellungen -> "Handy-Aenderungen uebernehmen".
+  Danach am Handy: Menue -> "Neuere Datei vom PC laden".
+
+Sicherheit
+  - Handy mit PIN/Fingerabdruck sperren. Die App sperrt sich nach 5 Minuten
+    Inaktivitaet und nach 30 s im Hintergrund (einstellbar).
+  - Gleiche Verschluesselung und Rechte wie am PC (Gruppen, persoenlicher Bereich),
+    alle Zugriffe landen im Audit-Log (Kennzeichen "mobil").
+  - Nicht moeglich: Benutzer, Gruppen, Ordner, Richtlinien verwalten; Leak-Pruefung;
+    automatisches Ausfuellen in anderen Apps.

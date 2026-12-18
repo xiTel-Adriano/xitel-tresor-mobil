@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>xiTel Passwort Tresor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#005fb8">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CBGi4Qkhfa877efW04pVcYshTGugR2RaQZvqDXlpRVM=' 'sha256-vjo4y1x1owpVrYnvwg95xmraKV2iYAfoLsyGU5PrM70=' 'sha256-RUXa+ea+wUalMnJnd+VMVjrrmJepdxb5ec6utg/0eu0=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --surface2:#eef1f6; --ink:#16191f; --ink2:#5a6270; --ink3:#8a919c;
+  --line:rgba(0,0,0,.08); --accent:#005fb8; --accent-ink:#ffffff; --accent-soft:#e3eefa;
+  --ok:#0f7b0f; --ok-bg:#dff6dd; --warn:#9d5d00; --warn-bg:#fff4ce; --bad:#c42b1c; --bad-bg:#fde7e9;
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.06);
+  --font:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif; --mono:"Roboto Mono",ui-monospace,Consolas,monospace;
+  --top:env(safe-area-inset-top,0px); --bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#101217; --surface:#1b1e25; --surface2:#242832; --ink:#eef1f6; --ink2:#a9b0bc; --ink3:#7d8491;
+  --line:rgba(255,255,255,.08); --accent:#4ea8f0; --accent-ink:#04121f; --accent-soft:#16304a;
+  --ok:#6ccb5f; --ok-bg:#1d3a1b; --warn:#fce100; --warn-bg:#3d3418; --bad:#ff99a4; --bad-bg:#442726;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font)}
+body{overflow-x:hidden;overscroll-behavior-y:contain}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+#app{min-height:100%;display:flex;flex-direction:column}
+.hidden{display:none!important}
+.mono{font-family:var(--mono);letter-spacing:.02em}
+.muted{color:var(--ink2)}.small{font-size:13px}
+/* Kopfleiste */
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;padding:calc(var(--top) + 6px) 6px 6px;background:var(--accent);color:var(--accent-ink);min-height:56px}
+.bar h1{flex:1;margin:0 6px;font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .sub{display:block;font-size:12px;font-weight:400;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;flex:none;color:inherit}
+.ib:active{background:rgba(127,127,127,.2)}
+.ib svg,.ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Inhalt */
+main{flex:1;padding:12px 12px calc(96px + var(--bottom))}
+.card{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.card+.card,.card+.sect,.sect+.card{margin-top:12px}
+.sect{margin:18px 6px 8px;font-size:13px;font-weight:600;color:var(--ink2)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:56px;width:100%;border:0;background:transparent;text-align:left;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+button.row:active{background:var(--surface2)}
+.row .t{flex:1;overflow:hidden}
+.row .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span{display:block;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .cnt{font-size:13px;color:var(--ink3)}
+.av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:600;color:#fff;flex:none;font-size:17px}
+.fi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.fi.p{background:var(--ok-bg);color:var(--ok)}
+.chev{color:var(--ink3)}
+.badge{font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;background:var(--warn-bg);color:var(--warn);flex:none}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.crumbs{display:flex;flex-wrap:wrap;gap:2px;align-items:center;margin:2px 4px 10px;font-size:14px}
+.crumbs button{border:0;background:transparent;color:var(--accent);padding:6px 4px;font-weight:500}
+.crumbs span{color:var(--ink3)}
+.search{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:28px;padding:0 6px 0 16px;box-shadow:var(--shadow);margin-bottom:12px}
+.search input{flex:1;border:0;background:transparent;height:48px;font-size:16px;outline:none}
+.banner{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;margin-bottom:12px;font-size:14px}
+.banner.warn{background:var(--warn-bg);color:var(--warn)}.banner.info{background:var(--accent-soft);color:var(--ink)}
+.banner.bad{background:var(--bad-bg);color:var(--bad)}
+.banner .t{flex:1}
+.empty{text-align:center;color:var(--ink2);padding:40px 20px}
+.fab{position:fixed;right:18px;bottom:calc(18px + var(--bottom));height:56px;padding:0 20px 0 16px;border:0;border-radius:18px;background:var(--accent);color:var(--accent-ink);display:flex;gap:8px;align-items:center;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:4}
+/* Formulare */
+.btn{height:48px;padding:0 20px;border-radius:24px;border:1px solid var(--line);background:var(--surface);font-weight:600;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn.pri{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+.btn.dang{color:var(--bad)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5}
+.btn svg{width:20px;height:20px}
+label.f{display:block;padding:10px 14px 12px;border-top:1px solid var(--line)}
+label.f:first-child{border-top:0}
+label.f>span{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:4px}
+.in{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);padding:0 12px;font-size:16px;outline:none}
+textarea.in{height:auto;min-height:96px;padding:10px 12px;resize:vertical}
+.in:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.inrow{display:flex;gap:6px;align-items:center}
+.inrow .in{flex:1}
+.chk{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.meter{height:4px;border-radius:2px;background:var(--surface2);margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;transition:width .2s}
+.err{color:var(--bad);font-size:14px;margin:10px 4px 0}
+/* Login */
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--top) + 24px) 16px calc(var(--bottom) + 24px);max-width:520px;margin:0 auto;width:100%}
+.brand{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:20px;text-align:center}
+.brand .logo{height:64px;width:auto;max-width:70%;object-fit:contain}
+@media (prefers-color-scheme:dark){.brand .logo{background:#fff;padding:8px 14px;border-radius:14px;height:56px}}
+.brand h1{margin:0;font-size:26px}
+.kfbox{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line)}
+.kfbox .t{flex:1;font-size:14px}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* Blätter (Detail/Bearbeiten) */
+.sheet{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;overflow:auto;animation:sl .18s ease-out}
+@keyframes sl{from{transform:translateY(16px);opacity:.4}}
+.sheet main{padding-bottom:calc(24px + var(--bottom))}
+.hero{display:flex;gap:14px;align-items:center;padding:6px 6px 14px}
+.hero .av{width:56px;height:56px;font-size:24px;border-radius:16px}
+.hero h2{margin:0;font-size:22px;line-height:1.2;word-break:break-word}
+.kv{display:flex;align-items:center;gap:4px;padding:8px 6px 8px 14px;border-top:1px solid var(--line);min-height:62px}
+.kv:first-child{border-top:0}
+.kv .t{flex:1;overflow:hidden}
+.kv .t span{display:block;font-size:12px;font-weight:600;color:var(--ink2)}
+.kv .t div{font-size:16px;word-break:break-all;white-space:pre-wrap}
+.kv .t a{color:var(--accent);word-break:break-all}
+.totp{font-family:var(--mono);font-size:28px!important;letter-spacing:.08em;font-weight:600}
+.ring{width:30px;height:30px;flex:none}
+.ring circle{fill:none;stroke-width:4}
+.prev{display:block;max-width:100%;max-height:300px;border-radius:10px;margin-top:8px}
+/* Dialog, Menü, Snackbar */
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;animation:fd .15s}
+@keyframes fd{from{opacity:0}}
+.dlg{background:var(--surface);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px calc(18px + var(--bottom));max-height:90vh;overflow:auto}
+.dlg h3{margin:0 0 8px;font-size:19px}
+.dlg p{margin:0 0 14px;color:var(--ink2)}
+.dlg .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.menu .row{border:0}
+.snack{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + var(--bottom));z-index:30;background:#2b2f36;color:#fff;padding:12px 18px;border-radius:12px;max-width:min(92vw,480px);font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.3);animation:fd .15s}
+.snack.bad{background:var(--bad);color:#fff}
+.gen{display:flex;gap:10px;align-items:center;padding:4px 14px 12px}
+.gen input[type=range]{flex:1;accent-color:var(--accent)}
+.cf{border-top:1px solid var(--line);padding:10px 14px;display:grid;gap:6px}
+.cf .inrow label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink2);flex:none}
+.note{font-size:13px;color:var(--ink2);margin:10px 6px 0}
+</style>
+</head>
+<body>
+<div id="app"><div class="login"><div class="brand"><h1>xiTel Passwort Tresor</h1><p class="muted">Wird geladen …</p></div></div></div>
+<noscript><p style="padding:20px">xiTel Passwort Tresor benötigt JavaScript.</p></noscript>
+<script>!function(r){"use strict";function t(r,t,n,e){r[t]=n>>24&255,r[t+1]=n>>16&255,r[t+2]=n>>8&255,r[t+3]=255&n,r[t+4]=e>>24&255,r[t+5]=e>>16&255,r[t+6]=e>>8&255,r[t+7]=255&e}function n(r,t,n,e,o){var i,h=0;for(i=0;i<o;i++)h|=r[t+i]^n[e+i];return(1&h-1>>>8)-1}function e(r,t,e,o){return n(r,t,e,o,16)}function o(r,t,e,o){return n(r,t,e,o,32)}function i(r,t,n,e){for(var o,i=255&e[0]|(255&e[1])<<8|(255&e[2])<<16|(255&e[3])<<24,h=255&n[0]|(255&n[1])<<8|(255&n[2])<<16|(255&n[3])<<24,a=255&n[4]|(255&n[5])<<8|(255&n[6])<<16|(255&n[7])<<24,f=255&n[8]|(255&n[9])<<8|(255&n[10])<<16|(255&n[11])<<24,s=255&n[12]|(255&n[13])<<8|(255&n[14])<<16|(255&n[15])<<24,c=255&e[4]|(255&e[5])<<8|(255&e[6])<<16|(255&e[7])<<24,u=255&t[0]|(255&t[1])<<8|(255&t[2])<<16|(255&t[3])<<24,y=255&t[4]|(255&t[5])<<8|(255&t[6])<<16|(255&t[7])<<24,l=255&t[8]|(255&t[9])<<8|(255&t[10])<<16|(255&t[11])<<24,w=255&t[12]|(255&t[13])<<8|(255&t[14])<<16|(255&t[15])<<24,p=255&e[8]|(255&e[9])<<8|(255&e[10])<<16|(255&e[11])<<24,v=255&n[16]|(255&n[17])<<8|(255&n[18])<<16|(255&n[19])<<24,b=255&n[20]|(255&n[21])<<8|(255&n[22])<<16|(255&n[23])<<24,g=255&n[24]|(255&n[25])<<8|(255&n[26])<<16|(255&n[27])<<24,_=255&n[28]|(255&n[29])<<8|(255&n[30])<<16|(255&n[31])<<24,A=255&e[12]|(255&e[13])<<8|(255&e[14])<<16|(255&e[15])<<24,d=i,U=h,E=a,x=f,M=s,m=c,B=u,S=y,K=l,T=w,Y=p,k=v,L=b,z=g,R=_,P=A,O=0;O<20;O+=2)o=d+L|0,M^=o<<7|o>>>25,o=M+d|0,K^=o<<9|o>>>23,o=K+M|0,L^=o<<13|o>>>19,o=L+K|0,d^=o<<18|o>>>14,o=m+U|0,T^=o<<7|o>>>25,o=T+m|0,z^=o<<9|o>>>23,o=z+T|0,U^=o<<13|o>>>19,o=U+z|0,m^=o<<18|o>>>14,o=Y+B|0,R^=o<<7|o>>>25,o=R+Y|0,E^=o<<9|o>>>23,o=E+R|0,B^=o<<13|o>>>19,o=B+E|0,Y^=o<<18|o>>>14,o=P+k|0,x^=o<<7|o>>>25,o=x+P|0,S^=o<<9|o>>>23,o=S+x|0,k^=o<<13|o>>>19,o=k+S|0,P^=o<<18|o>>>14,o=d+x|0,U^=o<<7|o>>>25,o=U+d|0,E^=o<<9|o>>>23,o=E+U|0,x^=o<<13|o>>>19,o=x+E|0,d^=o<<18|o>>>14,o=m+M|0,B^=o<<7|o>>>25,o=B+m|0,S^=o<<9|o>>>23,o=S+B|0,M^=o<<13|o>>>19,o=M+S|0,m^=o<<18|o>>>14,o=Y+T|0,k^=o<<7|o>>>25,o=k+Y|0,K^=o<<9|o>>>23,o=K+k|0,T^=o<<13|o>>>19,o=T+K|0,Y^=o<<18|o>>>14,o=P+R|0,L^=o<<7|o>>>25,o=L+P|0,z^=o<<9|o>>>23,o=z+L|0,R^=o<<13|o>>>19,o=R+z|0,P^=o<<18|o>>>14;d=d+i|0,U=U+h|0,E=E+a|0,x=x+f|0,M=M+s|0,m=m+c|0,B=B+u|0,S=S+y|0,K=K+l|0,T=T+w|0,Y=Y+p|0,k=k+v|0,L=L+b|0,z=z+g|0,R=R+_|0,P=P+A|0,r[0]=d>>>0&255,r[1]=d>>>8&255,r[2]=d>>>16&255,r[3]=d>>>24&255,r[4]=U>>>0&255,r[5]=U>>>8&255,r[6]=U>>>16&255,r[7]=U>>>24&255,r[8]=E>>>0&255,r[9]=E>>>8&255,r[10]=E>>>16&255,r[11]=E>>>24&255,r[12]=x>>>0&255,r[13]=x>>>8&255,r[14]=x>>>16&255,r[15]=x>>>24&255,r[16]=M>>>0&255,r[17]=M>>>8&255,r[18]=M>>>16&255,r[19]=M>>>24&255,r[20]=m>>>0&255,r[21]=m>>>8&255,r[22]=m>>>16&255,r[23]=m>>>24&255,r[24]=B>>>0&255,r[25]=B>>>8&255,r[26]=B>>>16&255,r[27]=B>>>24&255,r[28]=S>>>0&255,r[29]=S>>>8&255,r[30]=S>>>16&255,r[31]=S>>>24&255,r[32]=K>>>0&255,r[33]=K>>>8&255,r[34]=K>>>16&255,r[35]=K>>>24&255,r[36]=T>>>0&255,r[37]=T>>>8&255,r[38]=T>>>16&255,r[39]=T>>>24&255,r[40]=Y>>>0&255,r[41]=Y>>>8&255,r[42]=Y>>>16&255,r[43]=Y>>>24&255,r[44]=k>>>0&255,r[45]=k>>>8&255,r[46]=k>>>16&255,r[47]=k>>>24&255,r[48]=L>>>0&255,r[49]=L>>>8&255,r[50]=L>>>16&255,r[51]=L>>>24&255,r[52]=z>>>0&255,r[53]=z>>>8&255,r[54]=z>>>16&255,r[55]=z>>>24&255,r[56]=R>>>0&255,r[57]=R>>>8&255,r[58]=R>>>16&255,r[59]=R>>>24&255,r[60]=P>>>0&255,r[61]=P>>>8&255,r[62]=P>>>16&255,r[63]=P>>>24&255}function h(r,t,n,e){for(var o,i=255&e[0]|(255&e[1])<<8|(255&e[2])<<16|(255&e[3])<<24,h=255&n[0]|(255&n[1])<<8|(255&n[2])<<16|(255&n[3])<<24,a=255&n[4]|(255&n[5])<<8|(255&n[6])<<16|(255&n[7])<<24,f=255&n[8]|(255&n[9])<<8|(255&n[10])<<16|(255&n[11])<<24,s=255&n[12]|(255&n[13])<<8|(255&n[14])<<16|(255&n[15])<<24,c=255&e[4]|(255&e[5])<<8|(255&e[6])<<16|(255&e[7])<<24,u=255&t[0]|(255&t[1])<<8|(255&t[2])<<16|(255&t[3])<<24,y=255&t[4]|(255&t[5])<<8|(255&t[6])<<16|(255&t[7])<<24,l=255&t[8]|(255&t[9])<<8|(255&t[10])<<16|(255&t[11])<<24,w=255&t[12]|(255&t[13])<<8|(255&t[14])<<16|(255&t[15])<<24,p=255&e[8]|(255&e[9])<<8|(255&e[10])<<16|(255&e[11])<<24,v=255&n[16]|(255&n[17])<<8|(255&n[18])<<16|(255&n[19])<<24,b=255&n[20]|(255&n[21])<<8|(255&n[22])<<16|(255&n[23])<<24,g=255&n[24]|(255&n[25])<<8|(255&n[26])<<16|(255&n[27])<<24,_=255&n[28]|(255&n[29])<<8|(255&n[30])<<16|(255&n[31])<<24,A=255&e[12]|(255&e[13])<<8|(255&e[14])<<16|(255&e[15])<<24,d=i,U=h,E=a,x=f,M=s,m=c,B=u,S=y,K=l,T=w,Y=p,k=v,L=b,z=g,R=_,P=A,O=0;O<20;O+=2)o=d+L|0,M^=o<<7|o>>>25,o=M+d|0,K^=o<<9|o>>>23,o=K+M|0,L^=o<<13|o>>>19,o=L+K|0,d^=o<<18|o>>>14,o=m+U|0,T^=o<<7|o>>>25,o=T+m|0,z^=o<<9|o>>>23,o=z+T|0,U^=o<<13|o>>>19,o=U+z|0,m^=o<<18|o>>>14,o=Y+B|0,R^=o<<7|o>>>25,o=R+Y|0,E^=o<<9|o>>>23,o=E+R|0,B^=o<<13|o>>>19,o=B+E|0,Y^=o<<18|o>>>14,o=P+k|0,x^=o<<7|o>>>25,o=x+P|0,S^=o<<9|o>>>23,o=S+x|0,k^=o<<13|o>>>19,o=k+S|0,P^=o<<18|o>>>14,o=d+x|0,U^=o<<7|o>>>25,o=U+d|0,E^=o<<9|o>>>23,o=E+U|0,x^=o<<13|o>>>19,o=x+E|0,d^=o<<18|o>>>14,o=m+M|0,B^=o<<7|o>>>25,o=B+m|0,S^=o<<9|o>>>23,o=S+B|0,M^=o<<13|o>>>19,o=M+S|0,m^=o<<18|o>>>14,o=Y+T|0,k^=o<<7|o>>>25,o=k+Y|0,K^=o<<9|o>>>23,o=K+k|0,T^=o<<13|o>>>19,o=T+K|0,Y^=o<<18|o>>>14,o=P+R|0,L^=o<<7|o>>>25,o=L+P|0,z^=o<<9|o>>>23,o=z+L|0,R^=o<<13|o>>>19,o=R+z|0,P^=o<<18|o>>>14;r[0]=d>>>0&255,r[1]=d>>>8&255,r[2]=d>>>16&255,r[3]=d>>>24&255,r[4]=m>>>0&255,r[5]=m>>>8&255,r[6]=m>>>16&255,r[7]=m>>>24&255,r[8]=Y>>>0&255,r[9]=Y>>>8&255,r[10]=Y>>>16&255,r[11]=Y>>>24&255,r[12]=P>>>0&255,r[13]=P>>>8&255,r[14]=P>>>16&255,r[15]=P>>>24&255,r[16]=B>>>0&255,r[17]=B>>>8&255,r[18]=B>>>16&255,r[19]=B>>>24&255,r[20]=S>>>0&255,r[21]=S>>>8&255,r[22]=S>>>16&255,r[23]=S>>>24&255,r[24]=K>>>0&255,r[25]=K>>>8&255,r[26]=K>>>16&255,r[27]=K>>>24&255,r[28]=T>>>0&255,r[29]=T>>>8&255,r[30]=T>>>16&255,r[31]=T>>>24&255}function a(r,t,n,e){i(r,t,n,e)}function f(r,t,n,e){h(r,t,n,e)}function s(r,t,n,e,o,i,h){var f,s,c=new Uint8Array(16),u=new Uint8Array(64);for(s=0;s<16;s++)c[s]=0;for(s=0;s<8;s++)c[s]=i[s];for(;o>=64;){for(a(u,c,h,ur),s=0;s<64;s++)r[t+s]=n[e+s]^u[s];for(f=1,s=8;s<16;s++)f=f+(255&c[s])|0,c[s]=255&f,f>>>=8;o-=64,t+=64,e+=64}if(o>0)for(a(u,c,h,ur),s=0;s<o;s++)r[t+s]=n[e+s]^u[s];return 0}function c(r,t,n,e,o){var i,h,f=new Uint8Array(16),s=new Uint8Array(64);for(h=0;h<16;h++)f[h]=0;for(h=0;h<8;h++)f[h]=e[h];for(;n>=64;){for(a(s,f,o,ur),h=0;h<64;h++)r[t+h]=s[h];for(i=1,h=8;h<16;h++)i=i+(255&f[h])|0,f[h]=255&i,i>>>=8;n-=64,t+=64}if(n>0)for(a(s,f,o,ur),h=0;h<n;h++)r[t+h]=s[h];return 0}function u(r,t,n,e,o){var i=new Uint8Array(32);f(i,e,o,ur);for(var h=new Uint8Array(8),a=0;a<8;a++)h[a]=e[a+16];return c(r,t,n,h,i)}function y(r,t,n,e,o,i,h){var a=new Uint8Array(32);f(a,i,h,ur);for(var c=new Uint8Array(8),u=0;u<8;u++)c[u]=i[u+16];return s(r,t,n,e,o,c,a)}function l(r,t,n,e,o,i){var h=new yr(i);return h.update(n,e,o),h.finish(r,t),0}function w(r,t,n,o,i,h){var a=new Uint8Array(16);return l(a,0,n,o,i,h),e(r,t,a,0)}function p(r,t,n,e,o){var i;if(n<32)return-1;for(y(r,0,t,0,n,e,o),l(r,16,r,32,n-32,r),i=0;i<16;i++)r[i]=0;return 0}function v(r,t,n,e,o){var i,h=new Uint8Array(32);if(n<32)return-1;if(u(h,0,32,e,o),0!==w(t,16,t,32,n-32,h))return-1;for(y(r,0,t,0,n,e,o),i=0;i<32;i++)r[i]=0;return 0}function b(r,t){var n;for(n=0;n<16;n++)r[n]=0|t[n]}function g(r){var t,n,e=1;for(t=0;t<16;t++)n=r[t]+e+65535,e=Math.floor(n/65536),r[t]=n-65536*e;r[0]+=e-1+37*(e-1)}function _(r,t,n){for(var e,o=~(n-1),i=0;i<16;i++)e=o&(r[i]^t[i]),r[i]^=e,t[i]^=e}function A(r,t){var n,e,o,i=$(),h=$();for(n=0;n<16;n++)h[n]=t[n];for(g(h),g(h),g(h),e=0;e<2;e++){for(i[0]=h[0]-65517,n=1;n<15;n++)i[n]=h[n]-65535-(i[n-1]>>16&1),i[n-1]&=65535;i[15]=h[15]-32767-(i[14]>>16&1),o=i[15]>>16&1,i[14]&=65535,_(h,i,1-o)}for(n=0;n<16;n++)r[2*n]=255&h[n],r[2*n+1]=h[n]>>8}function d(r,t){var n=new Uint8Array(32),e=new Uint8Array(32);return A(n,r),A(e,t),o(n,0,e,0)}function U(r){var t=new Uint8Array(32);return A(t,r),1&t[0]}function E(r,t){var n;for(n=0;n<16;n++)r[n]=t[2*n]+(t[2*n+1]<<8);r[15]&=32767}function x(r,t,n){for(var e=0;e<16;e++)r[e]=t[e]+n[e]}function M(r,t,n){for(var e=0;e<16;e++)r[e]=t[e]-n[e]}function m(r,t,n){var e,o,i=0,h=0,a=0,f=0,s=0,c=0,u=0,y=0,l=0,w=0,p=0,v=0,b=0,g=0,_=0,A=0,d=0,U=0,E=0,x=0,M=0,m=0,B=0,S=0,K=0,T=0,Y=0,k=0,L=0,z=0,R=0,P=n[0],O=n[1],N=n[2],C=n[3],F=n[4],I=n[5],G=n[6],Z=n[7],j=n[8],q=n[9],V=n[10],X=n[11],D=n[12],H=n[13],J=n[14],Q=n[15];e=t[0],i+=e*P,h+=e*O,a+=e*N,f+=e*C,s+=e*F,c+=e*I,u+=e*G,y+=e*Z,l+=e*j,w+=e*q,p+=e*V,v+=e*X,b+=e*D,g+=e*H,_+=e*J,A+=e*Q,e=t[1],h+=e*P,a+=e*O,f+=e*N,s+=e*C,c+=e*F,u+=e*I,y+=e*G,l+=e*Z,w+=e*j,p+=e*q,v+=e*V,b+=e*X,g+=e*D,_+=e*H,A+=e*J,d+=e*Q,e=t[2],a+=e*P,f+=e*O,s+=e*N,c+=e*C,u+=e*F,y+=e*I,l+=e*G,w+=e*Z,p+=e*j,v+=e*q,b+=e*V,g+=e*X,_+=e*D,A+=e*H,d+=e*J,U+=e*Q,e=t[3],f+=e*P,s+=e*O,c+=e*N,u+=e*C,y+=e*F,l+=e*I,w+=e*G,p+=e*Z,v+=e*j,b+=e*q,g+=e*V,_+=e*X,A+=e*D,d+=e*H,U+=e*J,E+=e*Q,e=t[4],s+=e*P,c+=e*O,u+=e*N,y+=e*C,l+=e*F,w+=e*I,p+=e*G,v+=e*Z,b+=e*j,g+=e*q,_+=e*V,A+=e*X,d+=e*D,U+=e*H,E+=e*J,x+=e*Q,e=t[5],c+=e*P,u+=e*O,y+=e*N,l+=e*C,w+=e*F,p+=e*I,v+=e*G,b+=e*Z,g+=e*j,_+=e*q,A+=e*V,d+=e*X,U+=e*D,E+=e*H,x+=e*J,M+=e*Q,e=t[6],u+=e*P,y+=e*O,l+=e*N,w+=e*C,p+=e*F,v+=e*I,b+=e*G,g+=e*Z,_+=e*j,A+=e*q,d+=e*V,U+=e*X,E+=e*D,x+=e*H,M+=e*J,m+=e*Q,e=t[7],y+=e*P,l+=e*O,w+=e*N,p+=e*C,v+=e*F,b+=e*I,g+=e*G,_+=e*Z,A+=e*j,d+=e*q,U+=e*V,E+=e*X,x+=e*D,M+=e*H,m+=e*J,B+=e*Q,e=t[8],l+=e*P,w+=e*O,p+=e*N,v+=e*C,b+=e*F,g+=e*I,_+=e*G,A+=e*Z,d+=e*j,U+=e*q,E+=e*V,x+=e*X,M+=e*D,m+=e*H,B+=e*J,S+=e*Q,e=t[9],w+=e*P,p+=e*O,v+=e*N,b+=e*C,g+=e*F,_+=e*I,A+=e*G,d+=e*Z,U+=e*j,E+=e*q,x+=e*V,M+=e*X,m+=e*D,B+=e*H,S+=e*J,K+=e*Q,e=t[10],p+=e*P,v+=e*O,b+=e*N,g+=e*C,_+=e*F,A+=e*I,d+=e*G,U+=e*Z,E+=e*j,x+=e*q,M+=e*V,m+=e*X,B+=e*D,S+=e*H,K+=e*J,T+=e*Q,e=t[11],v+=e*P,b+=e*O,g+=e*N,_+=e*C,A+=e*F,d+=e*I,U+=e*G,E+=e*Z,x+=e*j,M+=e*q,m+=e*V,B+=e*X;S+=e*D;K+=e*H,T+=e*J,Y+=e*Q,e=t[12],b+=e*P,g+=e*O,_+=e*N,A+=e*C,d+=e*F,U+=e*I,E+=e*G,x+=e*Z,M+=e*j,m+=e*q,B+=e*V,S+=e*X,K+=e*D,T+=e*H,Y+=e*J,k+=e*Q,e=t[13],g+=e*P,_+=e*O,A+=e*N,d+=e*C,U+=e*F,E+=e*I,x+=e*G,M+=e*Z,m+=e*j,B+=e*q,S+=e*V,K+=e*X,T+=e*D,Y+=e*H,k+=e*J,L+=e*Q,e=t[14],_+=e*P,A+=e*O,d+=e*N,U+=e*C,E+=e*F,x+=e*I,M+=e*G,m+=e*Z,B+=e*j,S+=e*q,K+=e*V,T+=e*X,Y+=e*D,k+=e*H,L+=e*J,z+=e*Q,e=t[15],A+=e*P,d+=e*O,U+=e*N,E+=e*C,x+=e*F,M+=e*I,m+=e*G,B+=e*Z,S+=e*j,K+=e*q,T+=e*V,Y+=e*X,k+=e*D,L+=e*H,z+=e*J,R+=e*Q,i+=38*d,h+=38*U,a+=38*E,f+=38*x,s+=38*M,c+=38*m,u+=38*B,y+=38*S,l+=38*K,w+=38*T,p+=38*Y,v+=38*k,b+=38*L,g+=38*z,_+=38*R,o=1,e=i+o+65535,o=Math.floor(e/65536),i=e-65536*o,e=h+o+65535,o=Math.floor(e/65536),h=e-65536*o,e=a+o+65535,o=Math.floor(e/65536),a=e-65536*o,e=f+o+65535,o=Math.floor(e/65536),f=e-65536*o,e=s+o+65535,o=Math.floor(e/65536),s=e-65536*o,e=c+o+65535,o=Math.floor(e/65536),c=e-65536*o,e=u+o+65535,o=Math.floor(e/65536),u=e-65536*o,e=y+o+65535,o=Math.floor(e/65536),y=e-65536*o,e=l+o+65535,o=Math.floor(e/65536),l=e-65536*o,e=w+o+65535,o=Math.floor(e/65536),w=e-65536*o,e=p+o+65535,o=Math.floor(e/65536),p=e-65536*o,e=v+o+65535,o=Math.floor(e/65536),v=e-65536*o,e=b+o+65535,o=Math.floor(e/65536),b=e-65536*o,e=g+o+65535,o=Math.floor(e/65536),g=e-65536*o,e=_+o+65535,o=Math.floor(e/65536),_=e-65536*o,e=A+o+65535,o=Math.floor(e/65536),A=e-65536*o,i+=o-1+37*(o-1),o=1,e=i+o+65535,o=Math.floor(e/65536),i=e-65536*o,e=h+o+65535,o=Math.floor(e/65536),h=e-65536*o,e=a+o+65535,o=Math.floor(e/65536),a=e-65536*o,e=f+o+65535,o=Math.floor(e/65536),f=e-65536*o,e=s+o+65535,o=Math.floor(e/65536),s=e-65536*o,e=c+o+65535,o=Math.floor(e/65536),c=e-65536*o,e=u+o+65535,o=Math.floor(e/65536),u=e-65536*o,e=y+o+65535,o=Math.floor(e/65536),y=e-65536*o,e=l+o+65535,o=Math.floor(e/65536),l=e-65536*o,e=w+o+65535,o=Math.floor(e/65536),w=e-65536*o,e=p+o+65535,o=Math.floor(e/65536),p=e-65536*o,e=v+o+65535,o=Math.floor(e/65536),v=e-65536*o,e=b+o+65535,o=Math.floor(e/65536),b=e-65536*o,e=g+o+65535,o=Math.floor(e/65536),g=e-65536*o,e=_+o+65535,o=Math.floor(e/65536),_=e-65536*o,e=A+o+65535,o=Math.floor(e/65536),A=e-65536*o,i+=o-1+37*(o-1),r[0]=i,r[1]=h,r[2]=a,r[3]=f,r[4]=s,r[5]=c,r[6]=u,r[7]=y,r[8]=l,r[9]=w,r[10]=p,r[11]=v,r[12]=b,r[13]=g;r[14]=_;r[15]=A}function B(r,t){m(r,t,t)}function S(r,t){var n,e=$();for(n=0;n<16;n++)e[n]=t[n];for(n=253;n>=0;n--)B(e,e),2!==n&&4!==n&&m(e,e,t);for(n=0;n<16;n++)r[n]=e[n]}function K(r,t){var n,e=$();for(n=0;n<16;n++)e[n]=t[n];for(n=250;n>=0;n--)B(e,e),1!==n&&m(e,e,t);for(n=0;n<16;n++)r[n]=e[n]}function T(r,t,n){var e,o,i=new Uint8Array(32),h=new Float64Array(80),a=$(),f=$(),s=$(),c=$(),u=$(),y=$();for(o=0;o<31;o++)i[o]=t[o];for(i[31]=127&t[31]|64,i[0]&=248,E(h,n),o=0;o<16;o++)f[o]=h[o],c[o]=a[o]=s[o]=0;for(a[0]=c[0]=1,o=254;o>=0;--o)e=i[o>>>3]>>>(7&o)&1,_(a,f,e),_(s,c,e),x(u,a,s),M(a,a,s),x(s,f,c),M(f,f,c),B(c,u),B(y,a),m(a,s,a),m(s,f,u),x(u,a,s),M(a,a,s),B(f,a),M(s,c,y),m(a,s,ir),x(a,a,c),m(s,s,a),m(a,c,y),m(c,f,h),B(f,u),_(a,f,e),_(s,c,e);for(o=0;o<16;o++)h[o+16]=a[o],h[o+32]=s[o],h[o+48]=f[o],h[o+64]=c[o];var l=h.subarray(32),w=h.subarray(16);return S(l,l),m(w,w,l),A(r,w),0}function Y(r,t){return T(r,t,nr)}function k(r,t){return rr(t,32),Y(r,t)}function L(r,t,n){var e=new Uint8Array(32);return T(e,n,t),f(r,tr,e,ur)}function z(r,t,n,e,o,i){var h=new Uint8Array(32);return L(h,o,i),lr(r,t,n,e,h)}function R(r,t,n,e,o,i){var h=new Uint8Array(32);return L(h,o,i),wr(r,t,n,e,h)}function P(r,t,n,e){for(var o,i,h,a,f,s,c,u,y,l,w,p,v,b,g,_,A,d,U,E,x,M,m,B,S,K,T=new Int32Array(16),Y=new Int32Array(16),k=r[0],L=r[1],z=r[2],R=r[3],P=r[4],O=r[5],N=r[6],C=r[7],F=t[0],I=t[1],G=t[2],Z=t[3],j=t[4],q=t[5],V=t[6],X=t[7],D=0;e>=128;){for(U=0;U<16;U++)E=8*U+D,T[U]=n[E+0]<<24|n[E+1]<<16|n[E+2]<<8|n[E+3],Y[U]=n[E+4]<<24|n[E+5]<<16|n[E+6]<<8|n[E+7];for(U=0;U<80;U++)if(o=k,i=L,h=z,a=R,f=P,s=O,c=N,u=C,y=F,l=I,w=G,p=Z,v=j,b=q,g=V,_=X,x=C,M=X,m=65535&M,B=M>>>16,S=65535&x,K=x>>>16,x=(P>>>14|j<<18)^(P>>>18|j<<14)^(j>>>9|P<<23),M=(j>>>14|P<<18)^(j>>>18|P<<14)^(P>>>9|j<<23),m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,x=P&O^~P&N,M=j&q^~j&V,m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,x=pr[2*U],M=pr[2*U+1],m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,x=T[U%16],M=Y[U%16],m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,B+=m>>>16,S+=B>>>16,K+=S>>>16,A=65535&S|K<<16,d=65535&m|B<<16,x=A,M=d,m=65535&M,B=M>>>16,S=65535&x,K=x>>>16,x=(k>>>28|F<<4)^(F>>>2|k<<30)^(F>>>7|k<<25),M=(F>>>28|k<<4)^(k>>>2|F<<30)^(k>>>7|F<<25),m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,x=k&L^k&z^L&z,M=F&I^F&G^I&G,m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,B+=m>>>16,S+=B>>>16,K+=S>>>16,u=65535&S|K<<16,_=65535&m|B<<16,x=a,M=p,m=65535&M,B=M>>>16,S=65535&x,K=x>>>16,x=A,M=d,m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,B+=m>>>16,S+=B>>>16,K+=S>>>16,a=65535&S|K<<16,p=65535&m|B<<16,L=o,z=i,R=h,P=a,O=f,N=s,C=c,k=u,I=y,G=l,Z=w,j=p,q=v,V=b,X=g,F=_,U%16===15)for(E=0;E<16;E++)x=T[E],M=Y[E],m=65535&M,B=M>>>16,S=65535&x,K=x>>>16,x=T[(E+9)%16],M=Y[(E+9)%16],m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,A=T[(E+1)%16],d=Y[(E+1)%16],x=(A>>>1|d<<31)^(A>>>8|d<<24)^A>>>7,M=(d>>>1|A<<31)^(d>>>8|A<<24)^(d>>>7|A<<25),m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,A=T[(E+14)%16],d=Y[(E+14)%16],x=(A>>>19|d<<13)^(d>>>29|A<<3)^A>>>6,M=(d>>>19|A<<13)^(A>>>29|d<<3)^(d>>>6|A<<26),m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,B+=m>>>16,S+=B>>>16,K+=S>>>16,T[E]=65535&S|K<<16,Y[E]=65535&m|B<<16;x=k,M=F,m=65535&M,B=M>>>16,S=65535&x,K=x>>>16,x=r[0],M=t[0],m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,B+=m>>>16,S+=B>>>16,K+=S>>>16,r[0]=k=65535&S|K<<16,t[0]=F=65535&m|B<<16,x=L,M=I,m=65535&M,B=M>>>16,S=65535&x,K=x>>>16,x=r[1],M=t[1],m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,B+=m>>>16,S+=B>>>16,K+=S>>>16,r[1]=L=65535&S|K<<16,t[1]=I=65535&m|B<<16,x=z,M=G,m=65535&M,B=M>>>16,S=65535&x,K=x>>>16,x=r[2],M=t[2],m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,B+=m>>>16,S+=B>>>16,K+=S>>>16,r[2]=z=65535&S|K<<16,t[2]=G=65535&m|B<<16,x=R,M=Z,m=65535&M,B=M>>>16,S=65535&x,K=x>>>16,x=r[3],M=t[3],m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,B+=m>>>16,S+=B>>>16,K+=S>>>16,r[3]=R=65535&S|K<<16,t[3]=Z=65535&m|B<<16,x=P,M=j,m=65535&M,B=M>>>16,S=65535&x,K=x>>>16,x=r[4],M=t[4],m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,B+=m>>>16,S+=B>>>16,K+=S>>>16,r[4]=P=65535&S|K<<16,t[4]=j=65535&m|B<<16,x=O,M=q,m=65535&M,B=M>>>16,S=65535&x,K=x>>>16,x=r[5],M=t[5],m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,B+=m>>>16,S+=B>>>16,K+=S>>>16,r[5]=O=65535&S|K<<16,t[5]=q=65535&m|B<<16,x=N,M=V,m=65535&M,B=M>>>16,S=65535&x,K=x>>>16,x=r[6],M=t[6],m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,B+=m>>>16,S+=B>>>16,K+=S>>>16,r[6]=N=65535&S|K<<16,t[6]=V=65535&m|B<<16,x=C,M=X,m=65535&M,B=M>>>16,S=65535&x,K=x>>>16,x=r[7],M=t[7],m+=65535&M,B+=M>>>16,S+=65535&x,K+=x>>>16,B+=m>>>16,S+=B>>>16,K+=S>>>16,r[7]=C=65535&S|K<<16,t[7]=X=65535&m|B<<16,D+=128,e-=128}return e}function O(r,n,e){var o,i=new Int32Array(8),h=new Int32Array(8),a=new Uint8Array(256),f=e;for(i[0]=1779033703,i[1]=3144134277,i[2]=1013904242,i[3]=2773480762,i[4]=1359893119,i[5]=2600822924,i[6]=528734635,i[7]=1541459225,h[0]=4089235720,h[1]=2227873595,h[2]=4271175723,h[3]=1595750129,h[4]=2917565137,h[5]=725511199,h[6]=4215389547,h[7]=327033209,P(i,h,n,e),e%=128,o=0;o<e;o++)a[o]=n[f-e+o];for(a[e]=128,e=256-128*(e<112?1:0),a[e-9]=0,t(a,e-8,f/536870912|0,f<<3),P(i,h,a,e),o=0;o<8;o++)t(r,8*o,i[o],h[o]);return 0}function N(r,t){var n=$(),e=$(),o=$(),i=$(),h=$(),a=$(),f=$(),s=$(),c=$();M(n,r[1],r[0]),M(c,t[1],t[0]),m(n,n,c),x(e,r[0],r[1]),x(c,t[0],t[1]),m(e,e,c),m(o,r[3],t[3]),m(o,o,ar),m(i,r[2],t[2]),x(i,i,i),M(h,e,n),M(a,i,o),x(f,i,o),x(s,e,n),m(r[0],h,a),m(r[1],s,f),m(r[2],f,a),m(r[3],h,s)}function C(r,t,n){var e;for(e=0;e<4;e++)_(r[e],t[e],n)}function F(r,t){var n=$(),e=$(),o=$();S(o,t[2]),m(n,t[0],o),m(e,t[1],o),A(r,e),r[31]^=U(n)<<7}function I(r,t,n){var e,o;for(b(r[0],er),b(r[1],or),b(r[2],or),b(r[3],er),o=255;o>=0;--o)e=n[o/8|0]>>(7&o)&1,C(r,t,e),N(t,r),N(r,r),C(r,t,e)}function G(r,t){var n=[$(),$(),$(),$()];b(n[0],fr),b(n[1],sr),b(n[2],or),m(n[3],fr,sr),I(r,n,t)}function Z(r,t,n){var e,o=new Uint8Array(64),i=[$(),$(),$(),$()];for(n||rr(t,32),O(o,t,32),o[0]&=248,o[31]&=127,o[31]|=64,G(i,o),F(r,i),e=0;e<32;e++)t[e+32]=r[e];return 0}function j(r,t){var n,e,o,i;for(e=63;e>=32;--e){for(n=0,o=e-32,i=e-12;o<i;++o)t[o]+=n-16*t[e]*vr[o-(e-32)],n=t[o]+128>>8,t[o]-=256*n;t[o]+=n,t[e]=0}for(n=0,o=0;o<32;o++)t[o]+=n-(t[31]>>4)*vr[o],n=t[o]>>8,t[o]&=255;for(o=0;o<32;o++)t[o]-=n*vr[o];for(e=0;e<32;e++)t[e+1]+=t[e]>>8,r[e]=255&t[e]}function q(r){var t,n=new Float64Array(64);for(t=0;t<64;t++)n[t]=r[t];for(t=0;t<64;t++)r[t]=0;j(r,n)}function V(r,t,n,e){var o,i,h=new Uint8Array(64),a=new Uint8Array(64),f=new Uint8Array(64),s=new Float64Array(64),c=[$(),$(),$(),$()];O(h,e,32),h[0]&=248,h[31]&=127,h[31]|=64;var u=n+64;for(o=0;o<n;o++)r[64+o]=t[o];for(o=0;o<32;o++)r[32+o]=h[32+o];for(O(f,r.subarray(32),n+32),q(f),G(c,f),F(r,c),o=32;o<64;o++)r[o]=e[o];for(O(a,r,n+64),q(a),o=0;o<64;o++)s[o]=0;for(o=0;o<32;o++)s[o]=f[o];for(o=0;o<32;o++)for(i=0;i<32;i++)s[o+i]+=a[o]*h[i];return j(r.subarray(32),s),u}function X(r,t){var n=$(),e=$(),o=$(),i=$(),h=$(),a=$(),f=$();return b(r[2],or),E(r[1],t),B(o,r[1]),m(i,o,hr),M(o,o,r[2]),x(i,r[2],i),B(h,i),B(a,h),m(f,a,h),m(n,f,o),m(n,n,i),K(n,n),m(n,n,o),m(n,n,i),m(n,n,i),m(r[0],n,i),B(e,r[0]),m(e,e,i),d(e,o)&&m(r[0],r[0],cr),B(e,r[0]),m(e,e,i),d(e,o)?-1:(U(r[0])===t[31]>>7&&M(r[0],er,r[0]),m(r[3],r[0],r[1]),0)}function D(r,t,n,e){var i,h,a=new Uint8Array(32),f=new Uint8Array(64),s=[$(),$(),$(),$()],c=[$(),$(),$(),$()];if(h=-1,n<64)return-1;if(X(c,e))return-1;for(i=0;i<n;i++)r[i]=t[i];for(i=0;i<32;i++)r[i+32]=e[i];if(O(f,r,n),q(f),I(s,c,f),G(c,t.subarray(32)),N(s,c),F(a,s),n-=64,o(t,0,a,0)){for(i=0;i<n;i++)r[i]=0;return-1}for(i=0;i<n;i++)r[i]=t[i+64];return h=n}function H(r,t){if(r.length!==br)throw new Error("bad key size");if(t.length!==gr)throw new Error("bad nonce size")}function J(r,t){if(r.length!==Er)throw new Error("bad public key size");if(t.length!==xr)throw new Error("bad secret key size")}function Q(){var r,t;for(t=0;t<arguments.length;t++)if("[object Uint8Array]"!==(r=Object.prototype.toString.call(arguments[t])))throw new TypeError("unexpected type "+r+", use Uint8Array")}function W(r){for(var t=0;t<r.length;t++)r[t]=0}var $=function(r){var t,n=new Float64Array(16);if(r)for(t=0;t<r.length;t++)n[t]=r[t];return n},rr=function(){throw new Error("no PRNG")},tr=new Uint8Array(16),nr=new Uint8Array(32);nr[0]=9;var er=$(),or=$([1]),ir=$([56129,1]),hr=$([30883,4953,19914,30187,55467,16705,2637,112,59544,30585,16505,36039,65139,11119,27886,20995]),ar=$([61785,9906,39828,60374,45398,33411,5274,224,53552,61171,33010,6542,64743,22239,55772,9222]),fr=$([54554,36645,11616,51542,42930,38181,51040,26924,56412,64982,57905,49316,21502,52590,14035,8553]),sr=$([26200,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214,26214]),cr=$([41136,18958,6951,50414,58488,44335,6150,12099,55207,15867,153,11085,57099,20417,9344,11139]),ur=new Uint8Array([101,120,112,97,110,100,32,51,50,45,98,121,116,101,32,107]),yr=function(r){this.buffer=new Uint8Array(16),this.r=new Uint16Array(10),this.h=new Uint16Array(10),this.pad=new Uint16Array(8),this.leftover=0,this.fin=0;var t,n,e,o,i,h,a,f;t=255&r[0]|(255&r[1])<<8,this.r[0]=8191&t,n=255&r[2]|(255&r[3])<<8,this.r[1]=8191&(t>>>13|n<<3),e=255&r[4]|(255&r[5])<<8,this.r[2]=7939&(n>>>10|e<<6),o=255&r[6]|(255&r[7])<<8,this.r[3]=8191&(e>>>7|o<<9),i=255&r[8]|(255&r[9])<<8,this.r[4]=255&(o>>>4|i<<12),this.r[5]=i>>>1&8190,h=255&r[10]|(255&r[11])<<8,this.r[6]=8191&(i>>>14|h<<2),a=255&r[12]|(255&r[13])<<8,this.r[7]=8065&(h>>>11|a<<5),f=255&r[14]|(255&r[15])<<8,this.r[8]=8191&(a>>>8|f<<8),this.r[9]=f>>>5&127,this.pad[0]=255&r[16]|(255&r[17])<<8,this.pad[1]=255&r[18]|(255&r[19])<<8,this.pad[2]=255&r[20]|(255&r[21])<<8,this.pad[3]=255&r[22]|(255&r[23])<<8,this.pad[4]=255&r[24]|(255&r[25])<<8,this.pad[5]=255&r[26]|(255&r[27])<<8,this.pad[6]=255&r[28]|(255&r[29])<<8,this.pad[7]=255&r[30]|(255&r[31])<<8};yr.prototype.blocks=function(r,t,n){for(var e,o,i,h,a,f,s,c,u,y,l,w,p,v,b,g,_,A,d,U=this.fin?0:2048,E=this.h[0],x=this.h[1],M=this.h[2],m=this.h[3],B=this.h[4],S=this.h[5],K=this.h[6],T=this.h[7],Y=this.h[8],k=this.h[9],L=this.r[0],z=this.r[1],R=this.r[2],P=this.r[3],O=this.r[4],N=this.r[5],C=this.r[6],F=this.r[7],I=this.r[8],G=this.r[9];n>=16;)e=255&r[t+0]|(255&r[t+1])<<8,E+=8191&e,o=255&r[t+2]|(255&r[t+3])<<8,x+=8191&(e>>>13|o<<3),i=255&r[t+4]|(255&r[t+5])<<8,M+=8191&(o>>>10|i<<6),h=255&r[t+6]|(255&r[t+7])<<8,m+=8191&(i>>>7|h<<9),a=255&r[t+8]|(255&r[t+9])<<8,B+=8191&(h>>>4|a<<12),S+=a>>>1&8191,f=255&r[t+10]|(255&r[t+11])<<8,K+=8191&(a>>>14|f<<2),s=255&r[t+12]|(255&r[t+13])<<8,T+=8191&(f>>>11|s<<5),c=255&r[t+14]|(255&r[t+15])<<8,Y+=8191&(s>>>8|c<<8),k+=c>>>5|U,u=0,y=u,y+=E*L,y+=x*(5*G),y+=M*(5*I),y+=m*(5*F),y+=B*(5*C),u=y>>>13,y&=8191,y+=S*(5*N),y+=K*(5*O),y+=T*(5*P),y+=Y*(5*R),y+=k*(5*z),u+=y>>>13,y&=8191,l=u,l+=E*z,l+=x*L,l+=M*(5*G),l+=m*(5*I),l+=B*(5*F),u=l>>>13,l&=8191,l+=S*(5*C),l+=K*(5*N),l+=T*(5*O),l+=Y*(5*P),l+=k*(5*R),u+=l>>>13,l&=8191,w=u,w+=E*R,w+=x*z,w+=M*L,w+=m*(5*G),w+=B*(5*I),u=w>>>13,w&=8191,w+=S*(5*F),w+=K*(5*C),w+=T*(5*N),w+=Y*(5*O),w+=k*(5*P),u+=w>>>13,w&=8191,p=u,p+=E*P,p+=x*R,p+=M*z,p+=m*L,p+=B*(5*G),u=p>>>13,p&=8191,p+=S*(5*I),p+=K*(5*F),p+=T*(5*C),p+=Y*(5*N),p+=k*(5*O),u+=p>>>13,p&=8191,v=u,v+=E*O,v+=x*P,v+=M*R,v+=m*z,v+=B*L,u=v>>>13,v&=8191,v+=S*(5*G),v+=K*(5*I),v+=T*(5*F),v+=Y*(5*C),v+=k*(5*N),u+=v>>>13,v&=8191,b=u,b+=E*N,b+=x*O,b+=M*P,b+=m*R,b+=B*z,u=b>>>13,b&=8191,b+=S*L,b+=K*(5*G),b+=T*(5*I),b+=Y*(5*F),b+=k*(5*C),u+=b>>>13,b&=8191,g=u,g+=E*C,g+=x*N,g+=M*O,g+=m*P,g+=B*R,u=g>>>13,g&=8191,g+=S*z,g+=K*L,g+=T*(5*G),g+=Y*(5*I),g+=k*(5*F),u+=g>>>13,g&=8191,_=u,_+=E*F,_+=x*C,_+=M*N,_+=m*O,_+=B*P,u=_>>>13,_&=8191,_+=S*R,_+=K*z,_+=T*L,_+=Y*(5*G),_+=k*(5*I),u+=_>>>13,_&=8191,A=u,A+=E*I,A+=x*F,A+=M*C,A+=m*N,A+=B*O,u=A>>>13,A&=8191,A+=S*P,A+=K*R,A+=T*z,A+=Y*L,A+=k*(5*G),u+=A>>>13,A&=8191,d=u,d+=E*G,d+=x*I,d+=M*F,d+=m*C,d+=B*N,u=d>>>13,d&=8191,d+=S*O,d+=K*P,d+=T*R,d+=Y*z,d+=k*L,u+=d>>>13,d&=8191,u=(u<<2)+u|0,u=u+y|0,y=8191&u,u>>>=13,l+=u,E=y,x=l,M=w,m=p,B=v,S=b,K=g,T=_,Y=A,k=d,t+=16,n-=16;this.h[0]=E,this.h[1]=x,this.h[2]=M,this.h[3]=m,this.h[4]=B,this.h[5]=S,this.h[6]=K,this.h[7]=T,this.h[8]=Y,this.h[9]=k},yr.prototype.finish=function(r,t){var n,e,o,i,h=new Uint16Array(10);if(this.leftover){for(i=this.leftover,this.buffer[i++]=1;i<16;i++)this.buffer[i]=0;this.fin=1,this.blocks(this.buffer,0,16)}for(n=this.h[1]>>>13,this.h[1]&=8191,i=2;i<10;i++)this.h[i]+=n,n=this.h[i]>>>13,this.h[i]&=8191;for(this.h[0]+=5*n,n=this.h[0]>>>13,this.h[0]&=8191,this.h[1]+=n,n=this.h[1]>>>13,this.h[1]&=8191,this.h[2]+=n,h[0]=this.h[0]+5,n=h[0]>>>13,h[0]&=8191,i=1;i<10;i++)h[i]=this.h[i]+n,n=h[i]>>>13,h[i]&=8191;for(h[9]-=8192,e=(1^n)-1,i=0;i<10;i++)h[i]&=e;for(e=~e,i=0;i<10;i++)this.h[i]=this.h[i]&e|h[i];for(this.h[0]=65535&(this.h[0]|this.h[1]<<13),this.h[1]=65535&(this.h[1]>>>3|this.h[2]<<10),this.h[2]=65535&(this.h[2]>>>6|this.h[3]<<7),this.h[3]=65535&(this.h[3]>>>9|this.h[4]<<4),this.h[4]=65535&(this.h[4]>>>12|this.h[5]<<1|this.h[6]<<14),this.h[5]=65535&(this.h[6]>>>2|this.h[7]<<11),this.h[6]=65535&(this.h[7]>>>5|this.h[8]<<8),this.h[7]=65535&(this.h[8]>>>8|this.h[9]<<5),o=this.h[0]+this.pad[0],this.h[0]=65535&o,i=1;i<8;i++)o=(this.h[i]+this.pad[i]|0)+(o>>>16)|0,this.h[i]=65535&o;r[t+0]=this.h[0]>>>0&255,r[t+1]=this.h[0]>>>8&255,r[t+2]=this.h[1]>>>0&255,r[t+3]=this.h[1]>>>8&255,r[t+4]=this.h[2]>>>0&255,r[t+5]=this.h[2]>>>8&255,r[t+6]=this.h[3]>>>0&255,r[t+7]=this.h[3]>>>8&255,r[t+8]=this.h[4]>>>0&255,r[t+9]=this.h[4]>>>8&255,r[t+10]=this.h[5]>>>0&255,r[t+11]=this.h[5]>>>8&255,r[t+12]=this.h[6]>>>0&255,r[t+13]=this.h[6]>>>8&255,r[t+14]=this.h[7]>>>0&255,r[t+15]=this.h[7]>>>8&255},yr.prototype.update=function(r,t,n){var e,o;if(this.leftover){for(o=16-this.leftover,o>n&&(o=n),e=0;e<o;e++)this.buffer[this.leftover+e]=r[t+e];if(n-=o,t+=o,this.leftover+=o,this.leftover<16)return;this.blocks(this.buffer,0,16),this.leftover=0}if(n>=16&&(o=n-n%16,this.blocks(r,t,o),t+=o,n-=o),n){for(e=0;e<n;e++)this.buffer[this.leftover+e]=r[t+e];this.leftover+=n}};var lr=p,wr=v,pr=[1116352408,3609767458,1899447441,602891725,3049323471,3964484399,3921009573,2173295548,961987163,4081628472,1508970993,3053834265,2453635748,2937671579,2870763221,3664609560,3624381080,2734883394,310598401,1164996542,607225278,1323610764,1426881987,3590304994,1925078388,4068182383,2162078206,991336113,2614888103,633803317,3248222580,3479774868,3835390401,2666613458,4022224774,944711139,264347078,2341262773,604807628,2007800933,770255983,1495990901,1249150122,1856431235,1555081692,3175218132,1996064986,2198950837,2554220882,3999719339,2821834349,766784016,2952996808,2566594879,3210313671,3203337956,3336571891,1034457026,3584528711,2466948901,113926993,3758326383,338241895,168717936,666307205,1188179964,773529912,1546045734,1294757372,1522805485,1396182291,2643833823,1695183700,2343527390,1986661051,1014477480,2177026350,1206759142,2456956037,344077627,2730485921,1290863460,2820302411,3158454273,3259730800,3505952657,3345764771,106217008,3516065817,3606008344,3600352804,1432725776,4094571909,1467031594,275423344,851169720,430227734,3100823752,506948616,1363258195,659060556,3750685593,883997877,3785050280,958139571,3318307427,1322822218,3812723403,1537002063,2003034995,1747873779,3602036899,1955562222,1575990012,2024104815,1125592928,2227730452,2716904306,2361852424,442776044,2428436474,593698344,2756734187,3733110249,3204031479,2999351573,3329325298,3815920427,3391569614,3928383900,3515267271,566280711,3940187606,3454069534,4118630271,4000239992,116418474,1914138554,174292421,2731055270,289380356,3203993006,460393269,320620315,685471733,587496836,852142971,1086792851,1017036298,365543100,1126000580,2618297676,1288033470,3409855158,1501505948,4234509866,1607167915,987167468,1816402316,1246189591],vr=new Float64Array([237,211,245,92,26,99,18,88,214,156,247,162,222,249,222,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16]),br=32,gr=24,_r=32,Ar=16,dr=32,Ur=32,Er=32,xr=32,Mr=32,mr=gr,Br=_r,Sr=Ar,Kr=64,Tr=32,Yr=64,kr=32,Lr=64;r.lowlevel={crypto_core_hsalsa20:f,crypto_stream_xor:y,crypto_stream:u,crypto_stream_salsa20_xor:s,crypto_stream_salsa20:c,crypto_onetimeauth:l,crypto_onetimeauth_verify:w,crypto_verify_16:e,crypto_verify_32:o,crypto_secretbox:p,crypto_secretbox_open:v,crypto_scalarmult:T,crypto_scalarmult_base:Y,crypto_box_beforenm:L,crypto_box_afternm:lr,crypto_box:z,crypto_box_open:R,crypto_box_keypair:k,crypto_hash:O,crypto_sign:V,crypto_sign_keypair:Z,crypto_sign_open:D,crypto_secretbox_KEYBYTES:br,crypto_secretbox_NONCEBYTES:gr,crypto_secretbox_ZEROBYTES:_r,crypto_secretbox_BOXZEROBYTES:Ar,crypto_scalarmult_BYTES:dr,crypto_scalarmult_SCALARBYTES:Ur,crypto_box_PUBLICKEYBYTES:Er,crypto_box_SECRETKEYBYTES:xr,crypto_box_BEFORENMBYTES:Mr,crypto_box_NONCEBYTES:mr,crypto_box_ZEROBYTES:Br,crypto_box_BOXZEROBYTES:Sr,crypto_sign_BYTES:Kr,crypto_sign_PUBLICKEYBYTES:Tr,crypto_sign_SECRETKEYBYTES:Yr,crypto_sign_SEEDBYTES:kr,crypto_hash_BYTES:Lr},r.util||(r.util={},r.util.decodeUTF8=r.util.encodeUTF8=r.util.encodeBase64=r.util.decodeBase64=function(){throw new Error("nacl.util moved into separate package: https://github.com/dchest/tweetnacl-util-js")}),r.randomBytes=function(r){var t=new Uint8Array(r);return rr(t,r),t},r.secretbox=function(r,t,n){Q(r,t,n),H(n,t);for(var e=new Uint8Array(_r+r.length),o=new Uint8Array(e.length),i=0;i<r.length;i++)e[i+_r]=r[i];return p(o,e,e.length,t,n),o.subarray(Ar)},r.secretbox.open=function(r,t,n){Q(r,t,n),H(n,t);for(var e=new Uint8Array(Ar+r.length),o=new Uint8Array(e.length),i=0;i<r.length;i++)e[i+Ar]=r[i];return!(e.length<32)&&(0===v(o,e,e.length,t,n)&&o.subarray(_r))},r.secretbox.keyLength=br,r.secretbox.nonceLength=gr,r.secretbox.overheadLength=Ar,r.scalarMult=function(r,t){if(Q(r,t),r.length!==Ur)throw new Error("bad n size");if(t.length!==dr)throw new Error("bad p size");var n=new Uint8Array(dr);return T(n,r,t),n},r.scalarMult.base=function(r){if(Q(r),r.length!==Ur)throw new Error("bad n size");var t=new Uint8Array(dr);return Y(t,r),t},r.scalarMult.scalarLength=Ur,r.scalarMult.groupElementLength=dr,r.box=function(t,n,e,o){var i=r.box.before(e,o);return r.secretbox(t,n,i)},r.box.before=function(r,t){Q(r,t),J(r,t);var n=new Uint8Array(Mr);return L(n,r,t),n},r.box.after=r.secretbox,r.box.open=function(t,n,e,o){var i=r.box.before(e,o);return r.secretbox.open(t,n,i)},r.box.open.after=r.secretbox.open,r.box.keyPair=function(){var r=new Uint8Array(Er),t=new Uint8Array(xr);return k(r,t),{publicKey:r,secretKey:t}},r.box.keyPair.fromSecretKey=function(r){if(Q(r),r.length!==xr)throw new Error("bad secret key size");var t=new Uint8Array(Er);return Y(t,r),{publicKey:t,secretKey:new Uint8Array(r)}},r.box.publicKeyLength=Er,r.box.secretKeyLength=xr,r.box.sharedKeyLength=Mr,r.box.nonceLength=mr,r.box.overheadLength=r.secretbox.overheadLength,r.sign=function(r,t){if(Q(r,t),t.length!==Yr)throw new Error("bad secret key size");var n=new Uint8Array(Kr+r.length);return V(n,r,r.length,t),n},r.sign.open=function(r,t){if(2!==arguments.length)throw new Error("nacl.sign.open accepts 2 arguments; did you mean to use nacl.sign.detached.verify?");if(Q(r,t),t.length!==Tr)throw new Error("bad public key size");var n=new Uint8Array(r.length),e=D(n,r,r.length,t);if(e<0)return null;for(var o=new Uint8Array(e),i=0;i<o.length;i++)o[i]=n[i];return o},r.sign.detached=function(t,n){for(var e=r.sign(t,n),o=new Uint8Array(Kr),i=0;i<o.length;i++)o[i]=e[i];return o},r.sign.detached.verify=function(r,t,n){if(Q(r,t,n),t.length!==Kr)throw new Error("bad signature size");if(n.length!==Tr)throw new Error("bad public key size");var e,o=new Uint8Array(Kr+r.length),i=new Uint8Array(Kr+r.length);for(e=0;e<Kr;e++)o[e]=t[e];for(e=0;e<r.length;e++)o[e+Kr]=r[e];return D(i,o,o.length,n)>=0},r.sign.keyPair=function(){var r=new Uint8Array(Tr),t=new Uint8Array(Yr);return Z(r,t),{publicKey:r,secretKey:t}},r.sign.keyPair.fromSecretKey=function(r){if(Q(r),r.length!==Yr)throw new Error("bad secret key size");for(var t=new Uint8Array(Tr),n=0;n<t.length;n++)t[n]=r[32+n];return{publicKey:t,secretKey:new Uint8Array(r)}},r.sign.keyPair.fromSeed=function(r){if(Q(r),r.length!==kr)throw new Error("bad seed size");for(var t=new Uint8Array(Tr),n=new Uint8Array(Yr),e=0;e<32;e++)n[e]=r[e];return Z(t,n,!0),{publicKey:t,secretKey:n}},r.sign.publicKeyLength=Tr,r.sign.secretKeyLength=Yr,r.sign.seedLength=kr,r.sign.signatureLength=Kr,r.hash=function(r){Q(r);var t=new Uint8Array(Lr);return O(t,r,r.length),t},r.hash.hashLength=Lr,r.verify=function(r,t){return Q(r,t),
+0!==r.length&&0!==t.length&&(r.length===t.length&&0===n(r,0,t,0,r.length))},r.setPRNG=function(r){rr=r},function(){var t="undefined"!=typeof self?self.crypto||self.msCrypto:null;if(t&&t.getRandomValues){var n=65536;r.setPRNG(function(r,e){var o,i=new Uint8Array(e);for(o=0;o<e;o+=n)t.getRandomValues(i.subarray(o,o+Math.min(e-o,n)));for(o=0;o<e;o++)r[o]=i[o];W(i)})}else"undefined"!=typeof require&&(t=require("crypto"),t&&t.randomBytes&&r.setPRNG(function(r,n){var e,o=t.randomBytes(n);for(e=0;e<n;e++)r[e]=o[e];W(o)}))}()}("undefined"!=typeof module&&module.exports?module.exports:self.nacl=self.nacl||{});</script>
+<script>/* nis2vault mobil – Kryptografie und Tresorlogik (kompatibel zu nis2vault/2, Python-Version 2.5.x).
+   Läuft im Browser (Hauptthread) und in Node (Tests). Argon2id wird als Funktion übergeben (WebAssembly). */
+(function (G) {
+  "use strict";
+  const nacl = G.nacl || (typeof require === "function" ? require("./nacl-fast.min.js") : null);
+  const te = new TextEncoder();
+  const td = new TextDecoder("utf-8", { fatal: true });
+
+  class VaultError extends Error {}
+  class IntegrityError extends VaultError {}
+  class InvalidTag extends Error {}
+
+  // ------------------------------------------------------------------ Hilfen
+  const utf8 = (s) => te.encode(s);
+  const fromUtf8 = (b) => td.decode(b);
+  function concat(...a) {
+    const n = a.reduce((x, y) => x + y.length, 0), out = new Uint8Array(n);
+    let o = 0;
+    for (const b of a) { out.set(b, o); o += b.length; }
+    return out;
+  }
+  function b64e(u) {
+    let s = "";
+    for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function b64d(s) {
+    const b = atob(s), u = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return u;
+  }
+  const hex = (u) => Array.from(u, (x) => x.toString(16).padStart(2, "0")).join("");
+  function randomBytes(n) {
+    const u = new Uint8Array(n);
+    G.crypto.getRandomValues(u);
+    return u;
+  }
+  function uuid4() {
+    const b = randomBytes(16);
+    b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+    const h = hex(b);
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+  }
+  function ctEq(a, b) {
+    if (a.length !== b.length) return false;
+    let d = 0;
+    for (let i = 0; i < a.length; i++) d |= a.charCodeAt ? a.charCodeAt(i) ^ b.charCodeAt(i) : a[i] ^ b[i];
+    return d === 0;
+  }
+  // Zeitstempel wie Python: 2026-12-08T09:00:00+00:00
+  const now = () => new Date().toISOString().slice(0, 19) + "+00:00";
+  const parseTs = (s) => new Date(s);
+  const ageDays = (s) => Math.floor((Date.now() - parseTs(s).getTime()) / 86400000);
+
+  // Kanonisches JSON = json.dumps(sort_keys=True, separators=(",",":"), ensure_ascii=False)
+  function cmpCodepoints(a, b) {
+    const A = Array.from(a), B = Array.from(b);
+    for (let i = 0; i < Math.min(A.length, B.length); i++) {
+      const x = A[i].codePointAt(0), y = B[i].codePointAt(0);
+      if (x !== y) return x - y;
+    }
+    return A.length - B.length;
+  }
+  function canonStr(v) {
+    if (v === null || v === undefined) return "null";
+    if (typeof v === "boolean") return v ? "true" : "false";
+    if (typeof v === "number") {
+      if (!Number.isFinite(v)) throw new VaultError("Ungültige Zahl.");
+      if (Number.isInteger(v)) return String(v);
+      throw new VaultError("Gleitkommazahlen werden im Tresorformat nicht verwendet.");
+    }
+    if (typeof v === "string") return JSON.stringify(v);
+    if (Array.isArray(v)) return "[" + v.map(canonStr).join(",") + "]";
+    const keys = Object.keys(v).filter((k) => v[k] !== undefined).sort(cmpCodepoints);
+    return "{" + keys.map((k) => JSON.stringify(k) + ":" + canonStr(v[k])).join(",") + "}";
+  }
+  const canon = (v) => utf8(canonStr(v));
+
+  // ------------------------------------------------------------------ SHA-256 / SHA-1 / HMAC / HKDF
+  const K256 = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01,
+    0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc,
+    0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147,
+    0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08,
+    0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+    0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2]);
+  function mdPad(msg, lenBytesBE) {
+    const l = msg.length, n = ((l + 9 + 63) >> 6) << 6, p = new Uint8Array(n);
+    p.set(msg); p[l] = 0x80;
+    const bits = l * 8, dv = new DataView(p.buffer);
+    dv.setUint32(n - 4, bits >>> 0); dv.setUint32(n - 8, Math.floor(bits / 0x100000000));
+    return p;
+  }
+  function sha256(msg) {
+    const p = mdPad(msg), dv = new DataView(p.buffer), w = new Uint32Array(64);
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a, h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    for (let o = 0; o < p.length; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + 4 * i);
+      for (let i = 16; i < 64; i++) {
+        const a = w[i - 15], b = w[i - 2];
+        const s0 = ((a >>> 7) | (a << 25)) ^ ((a >>> 18) | (a << 14)) ^ (a >>> 3);
+        const s1 = ((b >>> 17) | (b << 15)) ^ ((b >>> 19) | (b << 13)) ^ (b >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        const t1 = (h + S1 + ((e & f) ^ (~e & g)) + K256[i] + w[i]) | 0;
+        const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        const t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+      h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+    }
+    const out = new Uint8Array(32), ov = new DataView(out.buffer);
+    [h0, h1, h2, h3, h4, h5, h6, h7].forEach((x, i) => ov.setUint32(4 * i, x >>> 0));
+    return out;
+  }
+  function sha1(msg) {
+    const p = mdPad(msg), dv = new DataView(p.buffer), w = new Uint32Array(80);
+    let h0 = 0x67452301, h1 = 0xefcdab89, h2 = 0x98badcfe, h3 = 0x10325476, h4 = 0xc3d2e1f0;
+    for (let o = 0; o < p.length; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + 4 * i);
+      for (let i = 16; i < 80; i++) { const x = w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]; w[i] = (x << 1) | (x >>> 31); }
+      let a = h0, b = h1, c = h2, d = h3, e = h4;
+      for (let i = 0; i < 80; i++) {
+        let f, k;
+        if (i < 20) { f = (b & c) | (~b & d); k = 0x5a827999; }
+        else if (i < 40) { f = b ^ c ^ d; k = 0x6ed9eba1; }
+        else if (i < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8f1bbcdc; }
+        else { f = b ^ c ^ d; k = 0xca62c1d6; }
+        const t = (((a << 5) | (a >>> 27)) + f + e + k + w[i]) | 0;
+        e = d; d = c; c = (b << 30) | (b >>> 2); b = a; a = t;
+      }
+      h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0; h4 = (h4 + e) | 0;
+    }
+    const out = new Uint8Array(20), ov = new DataView(out.buffer);
+    [h0, h1, h2, h3, h4].forEach((x, i) => ov.setUint32(4 * i, x >>> 0));
+    return out;
+  }
+  const sha512 = (m) => nacl.hash(m);
+  const HASHES = { SHA1: [sha1, 64], SHA256: [sha256, 64], SHA512: [sha512, 128] };
+  function hmac(algo, key, msg) {
+    const [H, bs] = HASHES[algo];
+    if (key.length > bs) key = H(key);
+    const k = new Uint8Array(bs); k.set(key);
+    const ip = k.map((x) => x ^ 0x36), op = k.map((x) => x ^ 0x5c);
+    return H(concat(op, H(concat(ip, msg))));
+  }
+  const hmac256 = (k, m) => hmac("SHA256", k, m);
+  function hkdf(ikm, info, salt) {
+    const prk = hmac256(salt && salt.length ? salt : new Uint8Array(32), ikm);
+    return hmac256(prk, concat(info, new Uint8Array([1])));
+  }
+
+  // ------------------------------------------------------------------ AES-256-GCM
+  // Bevorzugt WebCrypto (nur in sicheren Kontexten verfügbar), sonst reine JS-Implementierung.
+  const SBOX = new Uint8Array(256), T0 = new Uint32Array(256), T1 = new Uint32Array(256), T2 = new Uint32Array(256), T3 = new Uint32Array(256);
+  (function initAes() {
+    let p = 1, q = 1;
+    do {
+      p = p ^ ((p << 1) & 0xff) ^ (p & 0x80 ? 0x1b : 0);
+      q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 0xff; if (q & 0x80) q ^= 0x09;
+      const x = q ^ ((q << 1) | (q >> 7)) ^ ((q << 2) | (q >> 6)) ^ ((q << 3) | (q >> 5)) ^ ((q << 4) | (q >> 4));
+      SBOX[p] = (x ^ 0x63) & 0xff;
+    } while (p !== 1);
+    SBOX[0] = 0x63;
+    for (let i = 0; i < 256; i++) {
+      const s = SBOX[i], s2 = ((s << 1) ^ (s & 0x80 ? 0x1b : 0)) & 0xff, s3 = s2 ^ s;
+      const t = ((s2 << 24) | (s << 16) | (s << 8) | s3) >>> 0;
+      T0[i] = t; T1[i] = ((t >>> 8) | (t << 24)) >>> 0; T2[i] = ((t >>> 16) | (t << 16)) >>> 0; T3[i] = ((t >>> 24) | (t << 8)) >>> 0;
+    }
+  })();
+  function aesExpand(key) {
+    const nk = 8, nr = 14, w = new Uint32Array(4 * (nr + 1)), dv = new DataView(key.buffer, key.byteOffset, 32);
+    for (let i = 0; i < nk; i++) w[i] = dv.getUint32(4 * i);
+    let rcon = 1;
+    for (let i = nk; i < w.length; i++) {
+      let t = w[i - 1];
+      if (i % nk === 0) {
+        t = ((SBOX[(t >>> 16) & 255] << 24) | (SBOX[(t >>> 8) & 255] << 16) | (SBOX[t & 255] << 8) | SBOX[t >>> 24]) ^ (rcon << 24);
+        rcon = ((rcon << 1) ^ (rcon & 0x80 ? 0x1b : 0)) & 0xff;
+      } else if (i % nk === 4) {
+        t = (SBOX[t >>> 24] << 24) | (SBOX[(t >>> 16) & 255] << 16) | (SBOX[(t >>> 8) & 255] << 8) | SBOX[t & 255];
+      }
+      w[i] = (w[i - nk] ^ t) >>> 0;
+    }
+    return w;
+  }
+  function aesBlock(w, inp, out) {   // inp/out: Uint32Array(4), big-endian Wörter
+    let a = inp[0] ^ w[0], b = inp[1] ^ w[1], c = inp[2] ^ w[2], d = inp[3] ^ w[3], k = 4;
+    for (let r = 1; r < 14; r++, k += 4) {
+      const a2 = T0[a >>> 24] ^ T1[(b >>> 16) & 255] ^ T2[(c >>> 8) & 255] ^ T3[d & 255] ^ w[k];
+      const b2 = T0[b >>> 24] ^ T1[(c >>> 16) & 255] ^ T2[(d >>> 8) & 255] ^ T3[a & 255] ^ w[k + 1];
+      const c2 = T0[c >>> 24] ^ T1[(d >>> 16) & 255] ^ T2[(a >>> 8) & 255] ^ T3[b & 255] ^ w[k + 2];
+      const d2 = T0[d >>> 24] ^ T1[(a >>> 16) & 255] ^ T2[(b >>> 8) & 255] ^ T3[c & 255] ^ w[k + 3];
+      a = a2; b = b2; c = c2; d = d2;
+    }
+    const f = (x, y, z, v, kk) => ((SBOX[x >>> 24] << 24) | (SBOX[(y >>> 16) & 255] << 16) | (SBOX[(z >>> 8) & 255] << 8) | SBOX[v & 255]) ^ kk;
+    out[0] = f(a, b, c, d, w[k]) >>> 0; out[1] = f(b, c, d, a, w[k + 1]) >>> 0;
+    out[2] = f(c, d, a, b, w[k + 2]) >>> 0; out[3] = f(d, a, b, c, w[k + 3]) >>> 0;
+  }
+  function gmul(x, h) {   // GF(2^128), Bit-für-Bit (nur Fallback)
+    let z0 = 0, z1 = 0, z2 = 0, z3 = 0, v0 = h[0], v1 = h[1], v2 = h[2], v3 = h[3];
+    for (let i = 0; i < 128; i++) {
+      if ((x[i >>> 5] >>> (31 - (i & 31))) & 1) { z0 ^= v0; z1 ^= v1; z2 ^= v2; z3 ^= v3; }
+      const lsb = v3 & 1;
+      v3 = (v3 >>> 1) | (v2 << 31); v2 = (v2 >>> 1) | (v1 << 31); v1 = (v1 >>> 1) | (v0 << 31); v0 = v0 >>> 1;
+      if (lsb) v0 ^= 0xe1000000;
+    }
+    x[0] = z0 >>> 0; x[1] = z1 >>> 0; x[2] = z2 >>> 0; x[3] = z3 >>> 0;
+  }
+  function gcmJs(key, iv, data, aad, decrypt) {
+    const w = aesExpand(key), H = new Uint32Array(4);
+    aesBlock(w, new Uint32Array(4), H);
+    const ctr = new Uint32Array(4), ivv = new DataView(iv.buffer, iv.byteOffset, 12);
+    ctr[0] = ivv.getUint32(0); ctr[1] = ivv.getUint32(4); ctr[2] = ivv.getUint32(8); ctr[3] = 1;
+    const ekj0 = new Uint32Array(4);
+    aesBlock(w, ctr, ekj0);
+    let ct, pt;
+    if (decrypt) { if (data.length < 16) throw new InvalidTag(); ct = data.subarray(0, data.length - 16); }
+    else pt = data;
+    const src = decrypt ? ct : pt, out = new Uint8Array(src.length), ks = new Uint32Array(4), ksb = new Uint8Array(16), kdv = new DataView(ksb.buffer);
+    for (let o = 0; o < src.length; o += 16) {
+      ctr[3] = (ctr[3] + 1) >>> 0;
+      aesBlock(w, ctr, ks);
+      for (let j = 0; j < 4; j++) kdv.setUint32(4 * j, ks[j]);
+      for (let j = 0; j < 16 && o + j < src.length; j++) out[o + j] = src[o + j] ^ ksb[j];
+    }
+    if (!decrypt) ct = out;
+    const y = new Uint32Array(4), blk = new Uint8Array(16), bdv = new DataView(blk.buffer);
+    const absorb = (buf) => {
+      for (let o = 0; o < buf.length; o += 16) {
+        blk.fill(0); blk.set(buf.subarray(o, Math.min(o + 16, buf.length)));
+        for (let j = 0; j < 4; j++) y[j] ^= bdv.getUint32(4 * j);
+        gmul(y, H);
+      }
+    };
+    absorb(aad); absorb(ct);
+    blk.fill(0);
+    const al = aad.length * 8, cl = ct.length * 8;
+    bdv.setUint32(0, Math.floor(al / 0x100000000)); bdv.setUint32(4, al >>> 0);
+    bdv.setUint32(8, Math.floor(cl / 0x100000000)); bdv.setUint32(12, cl >>> 0);
+    for (let j = 0; j < 4; j++) y[j] ^= bdv.getUint32(4 * j);
+    gmul(y, H);
+    const tag = new Uint8Array(16), tdv = new DataView(tag.buffer);
+    for (let j = 0; j < 4; j++) tdv.setUint32(4 * j, (y[j] ^ ekj0[j]) >>> 0);
+    if (decrypt) {
+      if (!ctEq(tag, data.subarray(data.length - 16))) throw new InvalidTag();
+      return out;
+    }
+    return concat(ct, tag);
+  }
+  const subtle = G.crypto && G.crypto.subtle && (G.isSecureContext !== false) ? G.crypto.subtle : null;
+  let useSubtle = !!subtle;
+  async function gcm(key, iv, data, aad, decrypt) {
+    if (useSubtle) {
+      try {
+        const k = await subtle.importKey("raw", key, "AES-GCM", false, [decrypt ? "decrypt" : "encrypt"]);
+        const p = { name: "AES-GCM", iv, additionalData: aad, tagLength: 128 };
+        return new Uint8Array(decrypt ? await subtle.decrypt(p, k, data) : await subtle.encrypt(p, k, data));
+      } catch (e) {
+        if (e && e.name === "OperationError") throw new InvalidTag();
+        throw e;
+      }
+    }
+    return gcmJs(key, iv, data, aad, decrypt);
+  }
+  async function aeadEnc(key, pt, aad) {
+    const n = randomBytes(12);
+    return { n: b64e(n), c: b64e(await gcm(key, n, pt, utf8(aad), false)) };
+  }
+  async function aeadDec(key, blob, aad) {
+    return gcm(key, b64d(blob.n), b64d(blob.c), utf8(aad), true);
+  }
+
+  // ------------------------------------------------------------------ X25519 / ECIES (wie wrap_to_pub)
+  function x25519(priv, pub) {
+    const s = nacl.scalarMult(priv, pub);
+    if (s.every((x) => x === 0)) throw new VaultError("Ungültiger öffentlicher Schlüssel.");
+    return s;
+  }
+  const pubOf = (priv) => nacl.scalarMult.base(priv);
+  async function wrapToPub(pubRaw, secret, aad) {
+    const eph = randomBytes(32), ephPub = pubOf(eph);
+    const key = hkdf(x25519(eph, pubRaw), utf8("nis2vault/wrap/v1"), concat(ephPub, pubRaw));
+    return { epk: b64e(ephPub), ...(await aeadEnc(key, secret, aad)) };
+  }
+  async function unwrapWithPriv(priv, blob, aad) {
+    const ephPub = b64d(blob.epk);
+    const key = hkdf(x25519(priv, ephPub), utf8("nis2vault/wrap/v1"), concat(ephPub, pubOf(priv)));
+    return aeadDec(key, blob, aad);
+  }
+
+  // ------------------------------------------------------------------ Kennwörter / TOTP
+  const COMMON_WORDS = ["password", "passwort", "123456", "qwerty", "letmein", "welcome", "willkommen",
+    "admin", "sommer", "winter", "fruehling", "herbst", "geheim", "secret", "changeme"];
+  const isAsciiAlnum = (c) => /^[A-Za-z0-9]$/.test(c);
+  function charClasses(pw) {
+    let n = [/[a-z]/, /[A-Z]/, /[0-9]/].filter((r) => r.test(pw)).length;
+    if (Array.from(pw).some((c) => !isAsciiAlnum(c))) n++;
+    return n;
+  }
+  function passwordStrength(pw) {
+    if (!pw) return 0;
+    let pool = (/[a-z]/.test(pw) ? 26 : 0) + (/[A-Z]/.test(pw) ? 26 : 0) + (/[0-9]/.test(pw) ? 10 : 0);
+    if (Array.from(pw).some((c) => !isAsciiAlnum(c))) pool += 33;
+    let bits = Array.from(pw).length * Math.log2(Math.max(pool, 2));
+    if (COMMON_WORDS.some((w) => pw.toLowerCase().includes(w))) bits /= 2;
+    return bits < 40 ? 0 : bits < 60 ? 1 : bits < 80 ? 2 : bits < 110 ? 3 : 4;
+  }
+  const entryIsWeak = (pw) => Array.from(pw).length < 12 || charClasses(pw) < 3 || COMMON_WORDS.some((w) => pw.toLowerCase().includes(w));
+  function generatePassword(length = 24, symbols = true) {
+    const alpha = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" + (symbols ? "!#$%&*+-=?@_~" : "");
+    for (;;) {
+      let pw = "";
+      while (pw.length < length) {
+        const r = randomBytes(64);
+        for (const x of r) { const lim = 256 - (256 % alpha.length); if (x < lim && pw.length < length) pw += alpha[x % alpha.length]; }
+      }
+      if (charClasses(pw) >= (symbols ? 4 : 3)) return pw;
+    }
+  }
+  function b32decode(s) {
+    const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    let bits = 0, val = 0;
+    const out = [];
+    for (const c of s) {
+      const i = A.indexOf(c);
+      if (i < 0) throw new VaultError("TOTP-Geheimnis ist kein gültiger Base32-Schlüssel (Buchstaben A–Z und Ziffern 2–7).");
+      val = (val << 5) | i; bits += 5;
+      if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; }
+    }
+    return new Uint8Array(out);
+  }
+  function totpParams(spec) {
+    let s = (spec || "").trim(), digits = 6, period = 30, algo = "SHA1", issuer = "";
+    if (s.toLowerCase().startsWith("otpauth://")) {
+      let u;
+      try { u = new URL(s); } catch (e) { throw new VaultError("TOTP-Link ist ungültig."); }
+      if (u.host.toLowerCase() !== "totp" && u.pathname.replace(/^\/\//, "").split("/")[0].toLowerCase() !== "totp")
+        throw new VaultError("Nur zeitbasierte Einmalcodes (TOTP) werden unterstützt.");
+      const q = {};
+      for (const [k, v] of u.searchParams) if (!(k.toLowerCase() in q)) q[k.toLowerCase()] = v;
+      s = q.secret || "";
+      digits = parseInt(q.digits || "6", 10); period = parseInt(q.period || "30", 10);
+      if (Number.isNaN(digits) || Number.isNaN(period)) throw new VaultError("TOTP-Link enthält ungültige Werte.");
+      algo = (q.algorithm || "SHA1").toUpperCase(); issuer = q.issuer || "";
+    }
+    const secret = s.replace(/[ -]/g, "").toUpperCase().replace(/=+$/, "");
+    const key = b32decode(secret);
+    if (key.length < 10) throw new VaultError("TOTP-Geheimnis ist zu kurz.");
+    if (![6, 7, 8].includes(digits) || period < 15 || period > 120 || !HASHES[algo])
+      throw new VaultError("TOTP-Parameter nicht unterstützt (Stellen 6–8, Periode 15–120 s, SHA1/256/512).");
+    return { key, digits, period, algo, issuer };
+  }
+  function normalizeTotp(spec) {
+    if (!spec || !String(spec).trim()) return "";
+    totpParams(spec);
+    return String(spec).trim();
+  }
+  function totpCode(spec, at) {
+    const p = totpParams(spec);
+    at = at === undefined ? Date.now() / 1000 : at;
+    const counter = Math.floor(at / p.period), msg = new Uint8Array(8), dv = new DataView(msg.buffer);
+    dv.setUint32(0, Math.floor(counter / 0x100000000)); dv.setUint32(4, counter >>> 0);
+    const mac = hmac(p.algo, p.key, msg), off = mac[mac.length - 1] & 15;
+    const bin = ((mac[off] & 0x7f) << 24) | (mac[off + 1] << 16) | (mac[off + 2] << 8) | mac[off + 3];
+    const code = String(bin % 10 ** p.digits).padStart(p.digits, "0");
+    return { code, period: p.period, remaining: p.period - Math.floor(at % p.period), issuer: p.issuer };
+  }
+
+  // ------------------------------------------------------------------ Eintragsarten
+  const ENTRY_TYPES = {
+    login: { label: "Anmeldung", fields: {} },
+    card: { label: "Kreditkarte", fields: { holder: false, number: true, expiry: false, cvc: true, pin: true } },
+    note: { label: "Sichere Notiz", fields: {} },
+    wifi: { label: "WLAN", fields: { ssid: false, security: false } },
+    license: { label: "Lizenz", fields: { product: false, licensekey: true, licensee: false, expiry: false } },
+    server: { label: "Server / SSH", fields: { host: false, port: false, protocol: false } },
+  };
+  const PERMS = {
+    admin: ["read", "write", "users", "audit", "policy", "rotate", "backup", "report"],
+    editor: ["read", "write", "report"], reader: ["read"], auditor: ["audit", "report"],
+  };
+  const ROLE_LABELS = { admin: "Administrator", editor: "Bearbeiter", reader: "Leser", auditor: "Prüfer" };
+  const MAX_ATTACHMENT = 10 * 1024 * 1024;
+  function cleanFields(t, fields) {
+    const allowed = ENTRY_TYPES[t].fields, out = {};
+    for (const [k, v] of Object.entries(fields || {})) if (k in allowed && v !== null && v !== undefined && v !== "") out[k] = String(v).slice(0, 2000);
+    return out;
+  }
+  function cleanCustom(custom) {
+    const out = [];
+    for (const c of custom || []) {
+      const label = String(c.label || "").trim().slice(0, 100), value = String(c.value || "").slice(0, 20000);
+      if (label || value) out.push({ label: label || "Feld", value, secret: !!c.secret });
+    }
+    return out.slice(0, 50);
+  }
+  const sameJson = (a, b) => canonStr(a) === canonStr(b);
+  function cleanUrls(urls, main) {   // wie clean_urls() in Python
+    const out = [], seen = new Set([(main || "").trim().toLowerCase()]);
+    for (let u of urls || []) {
+      u = String(u || "").trim().slice(0, 2000);
+      if (u && !seen.has(u.toLowerCase())) { seen.add(u.toLowerCase()); out.push(u); }
+    }
+    return out.slice(0, 20);
+  }
+
+  // ------------------------------------------------------------------ Tresor
+  const FORMAT = "nis2vault/2";
+  async function deriveKek(argon2, password, salt, kdf, kf) {
+    const pwKey = await argon2(utf8(password), salt, kdf.iterations, kdf.memory_cost, kdf.lanes, 32);
+    let ikm = pwKey, info = "nis2vault/kek/v1";
+    if (kf) { ikm = concat(pwKey, kf); info += "+keyfile"; }   // kf = SHA-256 des Keyfiles
+    return hkdf(ikm, utf8(info), salt);
+  }
+  // Keyfile-Hash (SHA-256) – das Gerät merkt sich nur diesen Wert
+  function keyfileHash(bytes) {
+    if (bytes.length < 32) throw new VaultError("Keyfile zu kurz (mindestens 32 Byte).");
+    return sha256(bytes);
+  }
+
+  class Vault {
+    constructor(doc) {
+      if (!doc || typeof doc !== "object" || !doc.format) throw new VaultError("Keine nis2vault-Tresordatei.");
+      if (!["nis2vault/1", FORMAT].includes(doc.format)) throw new VaultError("Unbekanntes Tresorformat.");
+      this.doc = doc; this.user = null; this.vk = null; this.priv = null; this.data = {};
+      this.rootKey = null; this.fkeys = {}; this.entries = {}; this.fnames = {};
+    }
+    static parse(text) {
+      let doc;
+      try { doc = JSON.parse(text); } catch (e) { throw new VaultError("Datei ist beschädigt oder keine nis2vault-Datei."); }
+      return new Vault(doc);
+    }
+    serialize() { return JSON.stringify(this.doc, null, 1); }
+    get vid() { return this.doc.vault_id; }
+    get kv() { return this.doc.key_version; }
+    get policy() { return this.doc.policy; }
+    get role() { return this.doc.users[this.user].role; }
+    can(p) { return PERMS[this.role].includes(p); }
+    get folders() { return this.data.folders; }
+    get groups() { return this.data.groups; }
+    aadPriv(n) { return `priv:${this.vid}:${n}`; }
+    aadVk(n, role, kv) { return `vk:${this.vid}:${n}:${role}:${kv === undefined ? this.kv : kv}`; }
+    aadData() { return `data:${this.vid}:${this.kv}`; }
+    aadRk(n) { return `rk:${this.vid}:${n}:${this.data.rkv}`; }
+    aadFk(n, fid) { return `fk:${this.vid}:${n}:${fid}:${this.folders[fid].kv}`; }
+    aadKw(fid) {
+      const f = this.folders[fid];
+      const anchor = f.parent === null ? (f.owner ? `owner:${f.owner}` : `root${this.data.rkv}`) : f.parent;
+      return `kw:${this.vid}:${fid}:${anchor}:${f.kv}`;
+    }
+    aadFname(fid) { return `fname:${this.vid}:${fid}`; }
+    aadFdata(fid) { return `fdata:${this.vid}:${fid}:${this.folders[fid].kv}`; }
+    aadBlob(att, fid) { return `att:${this.vid}:${att}:${fid}:${this.folders[fid].kv}`; }
+    metaMac() {
+      const scope = {};
+      for (const k of ["format", "vault_id", "key_version", "policy", "users"]) scope[k] = this.doc[k];
+      return hex(hmac256(hkdf(this.vk, utf8("nis2vault/meta/v1")), canon(scope)));
+    }
+
+    lockoutUntil(name) {
+      const lo = (this.doc.lockout || {})[name];
+      if (lo && lo.until && parseTs(lo.until) > new Date()) return parseTs(lo.until);
+      return null;
+    }
+    _fail(name, reason) {
+      this.doc.lockout = this.doc.lockout || {};
+      const lo = this.doc.lockout[name] || (this.doc.lockout[name] = { fails: 0, until: null });
+      lo.fails += 1;
+      if (lo.fails >= this.policy.max_failed)
+        lo.until = new Date(Date.now() + this.policy.lockout_minutes * 60000).toISOString().slice(0, 19) + "+00:00";
+      (this.doc.audit_pending = this.doc.audit_pending || []).push({ ts: now(), user: name.slice(0, 64), action: "login_failed", reason });
+    }
+    keyfileRequired(name) { const r = this.doc.users[name]; return r ? !!r.keyfile : null; }
+
+    /* kf: Keyfile-Hash (keyfileHash()) oder null. Liefert true bei Erfolg; bei Fehlschlag wurde
+       der Fehlversuch im Dokument vermerkt (Aufrufer speichert die lokale Kopie). */
+    async unlock(name, password, kf, argon2, source) {
+      const until = this.lockoutUntil(name);
+      if (until) throw new VaultError(`Konto gesperrt bis ${until.toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })} Uhr (zu viele Fehlversuche). ` +
+        "Sofort freigeben: als Administrator am Handy anmelden › Einstellungen › „Gesperrte Benutzer“ – oder die aktuelle Tresordatei vom PC neu laden.");
+      const rec = this.doc.users[name];
+      if (!rec) {
+        await deriveKek(argon2, password, randomBytes(16), this.policy.kdf, null);
+        this._fail(name, "unknown_user");
+        throw new VaultError(`Benutzer „${name}“ gibt es in dieser Tresordatei nicht (Groß-/Kleinschreibung beachten).`);
+      }
+      if (rec.keyfile && !kf) { this._fail(name, "keyfile_missing"); throw new VaultError("Für diesen Benutzer ist ein Keyfile nötig – bitte unter „Keyfile“ auswählen."); }
+      let priv = null;
+      // Handy-Tastaturen setzen oft typografische Zeichen (’ “ „) statt der geraden vom PC – Varianten mitprüfen,
+      // zählt trotzdem nur als ein Fehlversuch.
+      const variants = [...new Set([password, password.replace(/[’‘‚´`]/g, "'").replace(/[“”„«»]/g, '"').replace(/\u00a0/g, " ").normalize("NFC")])];
+      for (const pwv of variants) {
+        try {
+          const kek = await deriveKek(argon2, pwv, b64d(rec.salt), this.policy.kdf, rec.keyfile ? kf : null);
+          priv = await aeadDec(kek, rec.priv, this.aadPriv(name));
+          break;
+        } catch (e) { if (!(e instanceof InvalidTag)) throw e; }
+      }
+      if (!priv) {
+        this._fail(name, "bad_credentials");
+        const left = this.policy.max_failed - this.doc.lockout[name].fails;
+        const e2 = new VaultError("Anmeldung fehlgeschlagen: Master-Passwort oder Keyfile stimmt nicht." +
+          (/[’‘‚´`“”„«»]/.test(password) ? " Hinweis: Das Passwort enthält ein typografisches Zeichen (z. B. ’ oder „) – am PC ist das meist ein gerades ' oder \"." : "") +
+          (left > 0 ? ` Noch ${left} ${left === 1 ? "Versuch" : "Versuche"}, dann ist das Konto ${this.policy.lockout_minutes} Minuten gesperrt.`
+                    : ` Das Konto ist jetzt ${this.policy.lockout_minutes} Minuten gesperrt.`));
+        e2.badCredentials = true;
+        throw e2;
+      }
+      if (this.doc.format !== FORMAT)
+        throw new VaultError("Dieser Tresor stammt aus einer älteren Version. Bitte zuerst einmal am PC öffnen und dann neu aufs Handy kopieren.");
+      this.user = name;
+      await this._openWithPriv(priv);
+      for (const p of this.doc.audit_pending || [])
+        this.log("login_failed", null, "fail", { reason: p.reason, recorded: p.ts, unauthenticated_record: true }, p.user);
+      this.doc.audit_pending = [];
+      if (this.doc.lockout) delete this.doc.lockout[name];
+      await this._ensurePersonal();
+      this.log("login", null, "ok", { keyfile: source || "file", device: "mobil" });
+      if (source === "device" && this.policy.allow_remember_keyfile === false) {
+        this.forgetKeyfileRequested = true;
+        this.log("keyfile_forgotten", name, "ok", { reason: "policy", device: "mobil" });
+        throw new VaultError("Die Sicherheitsrichtlinie erlaubt keine gemerkten Keyfiles. Das gespeicherte Keyfile wurde entfernt – bitte Keyfile auswählen.");
+      }
+      return true;
+    }
+    async _openWithPriv(priv) {
+      const rec = this.doc.users[this.user];
+      if (!rec || rec.pub !== b64e(pubOf(priv))) throw new IntegrityError("Sitzung ungültig: Benutzer wurde entfernt oder ersetzt.");
+      try { this.vk = await unwrapWithPriv(priv, rec.vk, this.aadVk(this.user, rec.role)); }
+      catch (e) { if (e instanceof InvalidTag) throw new IntegrityError("INTEGRITÄTSFEHLER: Rolle oder Schlüssel des Benutzers wurde manipuliert."); throw e; }
+      if (!ctEq(this.doc.users_mac || "", this.metaMac()))
+        throw new IntegrityError("INTEGRITÄTSFEHLER: Benutzerliste/Richtlinie wurde außerhalb der Anwendung verändert.");
+      try { this.data = JSON.parse(fromUtf8(await aeadDec(this.vk, this.doc.data, this.aadData()))); }
+      catch (e) { if (e instanceof InvalidTag) throw new IntegrityError("INTEGRITÄTSFEHLER: Tresorinhalt wurde manipuliert."); throw e; }
+      const [ok, msg] = this.verifyAudit();
+      if (!ok) throw new IntegrityError(`INTEGRITÄTSFEHLER im Audit-Log: ${msg}`);
+      this.priv = priv;
+      await this._loadFolderKeys();
+    }
+    _depth(fid) { let d = 0, p = this.folders[fid].parent; while (p !== null) { d++; p = this.folders[p].parent; } return d; }
+    async _loadFolderKeys() {
+      const F = this.folders, rec = this.doc.users[this.user];
+      this.rootKey = null; this.fkeys = {}; this.entries = {}; this.fnames = {};
+      try {
+        if (rec.rk) this.rootKey = await unwrapWithPriv(this.priv, rec.rk, this.aadRk(this.user));
+        for (const [fid, w] of Object.entries(rec.fk || {}))
+          if (F[fid]) this.fkeys[fid] = await unwrapWithPriv(this.priv, w, this.aadFk(this.user, fid));
+        const order = Object.keys(F).map((f, i) => [f, i]).sort((a, b) => this._depth(a[0]) - this._depth(b[0]) || a[1] - b[1]).map((x) => x[0]);
+        for (const fid of order) {
+          if (this.fkeys[fid]) continue;
+          const p = F[fid].parent;
+          if (p === null && F[fid].owner) {
+            if (F[fid].owner === this.user) this.fkeys[fid] = await unwrapWithPriv(this.priv, F[fid].kw, this.aadKw(fid));
+            continue;
+          }
+          const pk = p === null ? this.rootKey : this.fkeys[p];
+          if (pk) this.fkeys[fid] = await aeadDec(pk, F[fid].kw, this.aadKw(fid));
+        }
+        for (const [fid, k] of Object.entries(this.fkeys))
+          if (F[fid].nenc) this.fnames[fid] = fromUtf8(await aeadDec(k, F[fid].nenc, this.aadFname(fid)));
+        for (const [fid, k] of Object.entries(this.fkeys)) {
+          const blob = this.data.fdata[fid];
+          if (!blob) continue;
+          const ents = JSON.parse(fromUtf8(await aeadDec(k, blob, this.aadFdata(fid))));
+          for (const [eid, e] of Object.entries(ents)) { e.folder = fid; this.entries[eid] = e; }
+        }
+      } catch (e) {
+        if (e instanceof InvalidTag) throw new IntegrityError("INTEGRITÄTSFEHLER: Ordnerschlüssel oder Ordnerinhalt wurde manipuliert.");
+        throw e;
+      }
+    }
+    async _ensurePersonal() {
+      if (this.personalRoot(this.user)) return null;
+      const fid = uuid4();
+      this.folders[fid] = { name: "Persönlich", parent: null, owner: this.user, kv: 1, created: now(), created_by: this.user };
+      this.fkeys[fid] = randomBytes(32);
+      this.folders[fid].kw = await wrapToPub(b64d(this.doc.users[this.user].pub), this.fkeys[fid], this.aadKw(fid));
+      this.log("personal_folder_created", fid);
+      return fid;
+    }
+    async save() {
+      const by = {};
+      for (const fid of Object.keys(this.fkeys)) by[fid] = {};
+      for (const [eid, e] of Object.entries(this.entries)) {
+        const c = {};
+        for (const [k, v] of Object.entries(e)) if (k !== "folder") c[k] = v;
+        by[e.folder][eid] = c;
+      }
+      for (const [fid, k] of Object.entries(this.fkeys)) this.data.fdata[fid] = await aeadEnc(k, canon(by[fid]), this.aadFdata(fid));
+      for (const fid of Object.keys(this.data.fdata)) if (!this.folders[fid]) delete this.data.fdata[fid];
+      const used = new Set();
+      for (const e of Object.values(this.entries)) for (const a of e.attachments || []) used.add(a.id);
+      for (const [att, b] of Object.entries(this.doc.blobs || {}))
+        if (!this.folders[b.fid] || (this.fkeys[b.fid] && !used.has(att))) delete this.doc.blobs[att];
+      this.doc.users_mac = this.metaMac();
+      this.doc.data = await aeadEnc(this.vk, canon(this.data), this.aadData());
+    }
+    log(action, target = null, result = "ok", detail = null, user = null) {
+      const head = this.data.audit_head;
+      const rec = { seq: head.seq + 1, ts: now(), user: user || this.user, action, target, result, prev: head.mac };
+      if (detail) rec.detail = detail;
+      rec.mac = hex(hmac256(b64d(this.data.audit_key), canon(rec)));
+      this.doc.audit.push(rec);
+      this.data.audit_head = { seq: rec.seq, mac: rec.mac };
+    }
+    verifyAudit() {
+      const key = b64d(this.data.audit_key);
+      let prev = "GENESIS", seq = 0;
+      for (const r of this.doc.audit) {
+        const body = {};
+        for (const [k, v] of Object.entries(r)) if (k !== "mac") body[k] = v;
+        if (r.seq !== seq + 1) return [false, `Lücke in der Sequenz bei #${r.seq}`];
+        if (r.prev !== prev) return [false, `Kette unterbrochen bei #${r.seq}`];
+        if (!ctEq(r.mac, hex(hmac256(key, canon(body))))) return [false, `Eintrag #${r.seq} verändert`];
+        prev = r.mac; seq = r.seq;
+      }
+      const h = this.data.audit_head;
+      if (h.seq !== seq || h.mac !== prev) return [false, "Log wurde gekürzt oder ersetzt"];
+      return [true, `${seq} Einträge, Kette intakt`];
+    }
+    auditSeq() { return this.data.audit_head.seq; }
+    mustRotate() {
+      const rec = this.doc.users[this.user];
+      if (rec.must_change) return "Initialpasswort muss geändert werden";
+      const mx = this.policy.master_max_age_days;
+      if (mx && ageDays(rec.pw_changed) > mx) return `Master-Passwort älter als ${mx} Tage`;
+      if (this.policy.require_keyfile && !rec.keyfile) return "Richtlinie verlangt ein Keyfile";
+      return null;
+    }
+
+    // -- Sperren nach Fehlversuchen
+    lockedUsers() {
+      return Object.entries(this.doc.lockout || {}).filter(([, lo]) => lo && (lo.fails > 0 || lo.until))
+        .map(([name, lo]) => ({ name, fails: lo.fails || 0, until: lo.until && parseTs(lo.until) > new Date() ? parseTs(lo.until) : null }));
+    }
+    userUnlock(name) {
+      if (!this.can("users")) throw new VaultError("Nur Administratoren können Benutzer entsperren.");
+      if (this.doc.lockout) delete this.doc.lockout[name];
+      this.log("user_unlocked", name, "ok", { device: "mobil" });
+    }
+
+    // -- Ordner
+    ownerOf(fid) { let t = fid; while (this.folders[t].parent !== null) t = this.folders[t].parent; return this.folders[t].owner || null; }
+    isPersonal(fid) { return this.ownerOf(fid) !== null; }
+    personalRoot(user) {
+      user = user || this.user;
+      for (const [fid, f] of Object.entries(this.folders)) if (f.parent === null && f.owner === user) return fid;
+      return null;
+    }
+    fname(fid) { const f = this.folders[fid]; return f.name !== null && f.name !== undefined ? f.name : (this.fnames[fid] || "(privat)"); }
+    ancestors(fid) { const out = []; let p = this.folders[fid].parent; while (p !== null) { out.push(p); p = this.folders[p].parent; } return out; }
+    folderPath(fid) { return [fid, ...this.ancestors(fid)].reverse().map((f) => this.fname(f)).join(" / "); }
+    logPath(fid) { const o = this.ownerOf(fid); return o ? `Persönlich (${o})` : this.folderPath(fid); }
+    logName(fid, name) { return this.isPersonal(fid) ? "(privat)" : name; }
+    canWriteIn(fid) {
+      if (!this.folders[fid] || !this.fkeys[fid]) return false;
+      const o = this.ownerOf(fid);
+      return o === null ? this.can("write") : o === this.user;
+    }
+    requireWriteIn(fid) {
+      if (!this.folders[fid] || !this.fkeys[fid]) throw new VaultError("Kein Zugriff auf diesen Ordner.");
+      const o = this.ownerOf(fid);
+      if (o === null && !this.can("write")) throw new VaultError(`Keine Berechtigung (write) für Rolle '${ROLE_LABELS[this.role]}'.`);
+      if (o !== null && o !== this.user) throw new VaultError("Kein Zugriff auf diesen Ordner.");
+    }
+    /* sichtbare Ordner (mit Schlüssel), Baumreihenfolge: persönlicher Bereich zuerst */
+    folderList() {
+      const ids = Object.keys(this.fkeys), set = new Set(ids);
+      const kids = (p) => ids.filter((f) => this.folders[f].parent === p)
+        .sort((a, b) => this.fname(a).localeCompare(this.fname(b), "de"));
+      const out = [];
+      const walk = (fid, depth) => {
+        out.push({ id: fid, name: this.fname(fid), path: this.folderPath(fid), depth, personal: this.isPersonal(fid),
+          writable: this.canWriteIn(fid), count: Object.values(this.entries).filter((e) => e.folder === fid).length });
+        for (const k of kids(fid)) walk(k, depth + 1);
+      };
+      const pr = this.personalRoot();
+      if (pr && set.has(pr)) walk(pr, 0);
+      // Team-Ordner: Wurzeln = zugängliche Ordner, deren Elternordner nicht zugänglich ist
+      const roots = ids.filter((f) => !this.isPersonal(f) && (this.folders[f].parent === null || !set.has(this.folders[f].parent)))
+        .sort((a, b) => this.fname(a).localeCompare(this.fname(b), "de"));
+      for (const r of roots) walk(r, 0);
+      return out;
+    }
+
+    // -- Einträge
+    entry(eid) { const e = this.entries[eid]; if (!e) throw new VaultError("Eintrag nicht gefunden."); return e; }
+    nameTaken(name, folder, except) {
+      const n = name.toLocaleLowerCase();
+      return Object.entries(this.entries).some(([id, e]) => e.folder === folder && id !== except && e.name.toLocaleLowerCase() === n);
+    }
+    readSecret(eid, field, mode) {
+      const e = this.entry(eid), t = e.type || "login";
+      let v, secret = true;
+      if (field === "password") v = e.password || "";
+      else if (field.startsWith("custom:")) { const c = (e.custom || [])[+field.slice(7)]; if (!c) throw new VaultError("Unbekanntes Feld."); v = c.value; secret = c.secret; }
+      else if (field in ENTRY_TYPES[t].fields) { v = (e.fields || {})[field] || ""; secret = ENTRY_TYPES[t].fields[field]; }
+      else if (field === "username" || field === "url") { v = e[field] || ""; secret = false; }
+      else throw new VaultError("Unbekanntes Feld.");
+      if (secret) this.log("entry_read", eid, "ok", { mode, field, device: "mobil" });
+      return v;
+    }
+    totpNow(eid, log) {
+      const e = this.entry(eid);
+      if (!e.totp) throw new VaultError("Für diesen Eintrag ist kein Einmalcode hinterlegt.");
+      if (log) this.log("entry_read", eid, "ok", { mode: "totp", device: "mobil" });
+      return totpCode(e.totp);
+    }
+    entryAdd({ name, password = "", username = "", url = "", notes = "", folder, type = "login", fields, custom, totp, urls }) {
+      this.requireWriteIn(folder);
+      if (!ENTRY_TYPES[type]) throw new VaultError("Unbekannte Eintragsart.");
+      name = (name || "").trim();
+      if (!name) throw new VaultError("Name darf nicht leer sein.");
+      if (this.nameTaken(name, folder)) throw new VaultError("In diesem Ordner gibt es bereits einen Eintrag mit diesem Namen.");
+      if (type === "login" && !password) throw new VaultError("Kennwort darf nicht leer sein.");
+      const eid = uuid4(), ts = now();
+      this.entries[eid] = { name, type, username: username || "", url: url || "", urls: cleanUrls(urls, url), notes: notes || "", password: password || "",
+        totp: normalizeTotp(totp), fields: cleanFields(type, fields), custom: cleanCustom(custom), attachments: [], history: [],
+        created: ts, updated: ts, created_by: this.user, updated_by: this.user, folder };
+      this.log("entry_created", eid, "ok", { folder: this.logPath(folder), type, device: "mobil" });
+      return eid;
+    }
+    async entryUpdate(eid, { name, username, url, notes, password, folder, type, fields, custom, totp, urls }) {
+      const e = this.entry(eid);
+      this.requireWriteIn(e.folder);
+      const changed = [], target = folder || e.folder;
+      if (target !== e.folder) this.requireWriteIn(target);
+      if (type !== undefined && !ENTRY_TYPES[type]) throw new VaultError("Unbekannte Eintragsart.");
+      const newName = name !== undefined ? name.trim() : e.name;
+      if (!newName) throw new VaultError("Name darf nicht leer sein.");
+      if ((newName !== e.name || target !== e.folder) && this.nameTaken(newName, target, eid))
+        throw new VaultError("Im Zielordner gibt es bereits einen Eintrag mit diesem Namen.");
+      if (totp !== undefined) totp = normalizeTotp(totp);
+      if (newName !== e.name) { e.name = newName; changed.push("name"); }
+      let moved = null;
+      if (target !== e.folder) {
+        moved = { from: this.logPath(e.folder), to: this.logPath(target) };
+        for (const a of e.attachments || []) await this._blobPut(a.id, target, await this._blobGet(a.id, e.folder));
+        e.folder = target; changed.push("folder");
+      }
+      if (type !== undefined && type !== (e.type || "login")) { e.type = type; changed.push("type"); }
+      const t = e.type || "login";
+      for (const [f, v] of [["username", username], ["url", url], ["notes", notes]])
+        if (v !== undefined && v !== (e[f] || "")) { e[f] = v; changed.push(f); }
+      if (urls !== undefined || (url !== undefined && (e.urls || []).length)) {
+        const nu = cleanUrls(urls !== undefined ? urls : e.urls, e.url);
+        if (!sameJson(nu, e.urls || [])) { e.urls = nu; changed.push("urls"); }
+      }
+      if (totp !== undefined && totp !== (e.totp || "")) { e.totp = totp; changed.push("totp"); }
+      if (fields !== undefined) { const nf = cleanFields(t, fields); if (!sameJson(nf, e.fields || {})) { e.fields = nf; changed.push("fields"); } }
+      if (custom !== undefined) { const nc = cleanCustom(custom); if (!sameJson(nc, e.custom || [])) { e.custom = nc; changed.push("custom"); } }
+      if (password && password !== (e.password || "")) {
+        e.history = [{ password: e.password || "", until: now() }, ...(e.history || [])].slice(0, 5);
+        e.password = password; delete e.leak; changed.push("password");
+      }
+      if (changed.length) {
+        e.updated = now(); e.updated_by = this.user;
+        const detail = { fields: changed, device: "mobil" };
+        if (moved) detail.moved = moved;
+        this.log("entry_updated", eid, "ok", detail);
+      }
+      return changed;
+    }
+    entryDelete(eid) {
+      const e = this.entry(eid);
+      this.requireWriteIn(e.folder);
+      for (const a of e.attachments || []) if (this.doc.blobs) delete this.doc.blobs[a.id];
+      delete this.entries[eid];
+      this.log("entry_deleted", eid, "ok", { name_hash: hex(sha256(utf8(e.name))).slice(0, 16), folder: this.logPath(e.folder), device: "mobil" });
+      return e.name;
+    }
+    // -- Anhänge
+    async _blobPut(att, fid, data) {
+      (this.doc.blobs = this.doc.blobs || {})[att] = { fid, ...(await aeadEnc(this.fkeys[fid], data, this.aadBlob(att, fid))) };
+    }
+    async _blobGet(att, fid) {
+      const b = (this.doc.blobs || {})[att];
+      if (!b || b.fid !== fid) throw new IntegrityError("Anhang fehlt oder gehört nicht zu diesem Ordner (Datei beschädigt?).");
+      try { return await aeadDec(this.fkeys[fid], b, this.aadBlob(att, fid)); }
+      catch (e) { if (e instanceof InvalidTag) throw new IntegrityError("INTEGRITÄTSFEHLER: Anhang wurde verändert."); throw e; }
+    }
+    async attachmentAdd(eid, name, data, mime) {
+      const e = this.entry(eid);
+      this.requireWriteIn(e.folder);
+      if (data.length > MAX_ATTACHMENT) throw new VaultError("Anhang zu groß (max. 10 MB).");
+      name = (name || "").replace(/\\/g, "/").split("/").pop().trim().slice(0, 200) || "anhang.bin";
+      const att = uuid4();
+      await this._blobPut(att, e.folder, data);
+      (e.attachments = e.attachments || []).push({ id: att, name, size: data.length, mime: (mime || "").slice(0, 100),
+        sha256: hex(sha256(data)), added: now(), added_by: this.user });
+      e.updated = now(); e.updated_by = this.user;
+      this.log("attachment_added", eid, "ok", { name: this.logName(e.folder, name), size: data.length, device: "mobil" });
+      return att;
+    }
+    async attachmentGet(eid, att) {
+      const e = this.entry(eid), a = (e.attachments || []).find((x) => x.id === att);
+      if (!a) throw new VaultError("Anhang nicht gefunden.");
+      const data = await this._blobGet(att, e.folder);
+      if (hex(sha256(data)) !== a.sha256) throw new IntegrityError("INTEGRITÄTSFEHLER: Anhang passt nicht zum Eintrag.");
+      this.log("attachment_read", eid, "ok", { name: this.logName(e.folder, a.name), device: "mobil" });
+      return [a, data];
+    }
+    attachmentDelete(eid, att) {
+      const e = this.entry(eid);
+      this.requireWriteIn(e.folder);
+      const a = (e.attachments || []).find((x) => x.id === att);
+      if (!a) throw new VaultError("Anhang nicht gefunden.");
+      e.attachments = e.attachments.filter((x) => x !== a);
+      if (this.doc.blobs) delete this.doc.blobs[att];
+      e.updated = now(); e.updated_by = this.user;
+      this.log("attachment_deleted", eid, "ok", { name: this.logName(e.folder, a.name), device: "mobil" });
+      return a.name;
+    }
+    wipe() {
+      for (const k of [this.vk, this.priv, this.rootKey, ...Object.values(this.fkeys)]) if (k && k.fill) k.fill(0);
+      this.vk = this.priv = this.rootKey = null; this.fkeys = {}; this.entries = {}; this.data = {}; this.user = null;
+    }
+  }
+
+  const API = { Vault, VaultError, IntegrityError, InvalidTag, ENTRY_TYPES, ROLE_LABELS, MAX_ATTACHMENT,
+    totpCode, totpParams, normalizeTotp, passwordStrength, entryIsWeak, generatePassword, keyfileHash,
+    sha256, sha1, hmac, hkdf, canonStr, b64e, b64d, hex, utf8, aeadEnc, aeadDec, gcmJs, wrapToPub, unwrapWithPriv, pubOf,
+    setSubtle: (v) => { useSubtle = v && !!subtle; }, usesSubtle: () => useSubtle, ageDays };
+  if (typeof module === "object" && module.exports) module.exports = API; else G.N2V = API;
+})(typeof self !== "undefined" ? self : globalThis);
+</script>
+<script>
+{
+"use strict";
+const APP_VERSION = "2.9.0";
+const WASM_B64 = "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ACAHIAApAziFIBCFNwM4C5IDBQF/AX4BfwF+BH8jgICAgABBwABrIgIkgICAgAAgACAAKQNAIgMgACgC4AEiBK18IgU3A0ACQCAFIANaDQAgAEHIAGoiBiAGKQMAQgF8NwMACwJAIARB/wBLDQAgBEH/AHMhBwJAAkBBACAEa0EDcSIIDQAgBCEGDAELIABB4ABqIQkDQCAAIARBAWoiBjYC4AEgCSAEakEAOgAAIAYhBCAIQX9qIggNAAsLIAdBA0kNAANAIAAgBkEBajYC4AEgACAGaiIEQeAAakEAOgAAIAAgBkECajYC4AEgBEHhAGpBADoAACAAIAZBA2o2AuABIARB4gBqQQA6AAAgACAGQQRqIgY2AuABIARB4wBqQQA6AAAgBkGAAUcNAAsLIABBARCDgICAACACIAApAwA3AwAgAiAAKQMINwMIIAIgACkDEDcDECACIAApAxg3AxggAiAAKQMgNwMgIAIgACkDKDcDKCACIAApAzA3AzAgAiAAKQM4NwM4IAEgAiAAKALkAfwKAAAgAkHAAGokgICAgAALng4DBH8Bfgh/I4CAgIAAQdAEayIEJICAgIAAIAFBGHYhBSABQRB2IQYgAUEIdiEHAkACQCABQcAASw0AIARBuAFqQQApA7iIgIAANwMAIARBsAFqQQApA7CIgIAANwMAIARBqAFqQQApA6iIgIAANwMAIARBoAFqQQApA6CIgIAANwMAIARBgAFqQRhqQQApA5iIgIAANwMAIARBgAFqQRBqQQApA5CIgIAANwMAIARBgAFqQQhqQQApA4iIgIAANwMAIARByAFqQgA3AwAgBEIANwPAASAEIAGtQoiS95X/zPmE6gCFNwOAASAEQeIBaiAGOgAAIARB4QFqIAc6AAAgBEHjAWogBToAAEEEIQUgBEEENgLgAiAEIAE2AuQCIAQgAToA4AECQCADRQ0AIANBf2ohAwNAAkAgBUGAAUcNACAEIAQpA8ABIghCgAF8NwPAAQJAIAhCgH9UDQAgBCAEKQPIAUIBfDcDyAELQQAhBSAEQYABakEAEIOAgIAACyAEIAVBAWo2AuACIARBgAFqIAVqQeAAaiACLQAAOgAAIANFDQEgAkEBaiECIANBf2ohAyAEKALgAiEFDAALCyAEQYABaiAAEISAgIAADAELIARBgAFqQQhqQQApA4iIgIAANwMAIARBgAFqQRBqQQApA5CIgIAANwMAIARBgAFqQRhqQQApA5iIgIAANwMAIARBgAFqQSBqQQApA6CIgIAANwMAIARBqAFqQQApA6iIgIAANwMAIARBsAFqQQApA7CIgIAANwMAIARBuAFqQQApA7iIgIAANwMAIARByAFqQgA3AwAgBELIkveV/8z5hOoANwOAASAEQgA3A8ABIARB4gFqIAY6AAAgBEHhAWogBzoAACAEQeMBaiAFOgAAIARChICAgIAINwPgAiAEIAE6AOABAkAgA0UNACADQX9qIQNBBCEFA0ACQCAFQYABRw0AIAQgBCkDwAEiCEKAAXw3A8ABAkAgCEKAf1QNACAEIAQpA8gBQgF8NwPIAQtBACEFIARBgAFqQQAQg4CAgAALIAQgBUEBajYC4AIgBEGAAWogBWpB4ABqIAItAAA6AAAgA0UNASACQQFqIQIgA0F/aiEDIAQoAuACIQUMAAsLIARBgAFqIARBwABqEISAgIAAIABBCGogBCkDSDcAACAAIAQpA0A3AAAgAEEYaiAEQcAAakEYaiIJKQMANwAAIABBEGogBEHAAGpBEGoiCikDADcAACAAQSBqIQNBAiEAAkAgAUEfakEFdkF+aiIHQQJJDQAgBEHoAmpBwABqIQYgBEGgA2ohCyAEQZgDaiEMIARBkANqIQ0gBEHoAmpBIGohDiAEQegCakEYaiEPIARB6AJqQRBqIRADQCAGQgA3AwBBACECIAtBACkDuIiAgAA3AwAgDEEAKQOwiICAADcDACANQQApA6iIgIAANwMAIA5BACkDoIiAgAA3AwAgD0EAKQOYiICAADcDACAQQQApA5CIgIAANwMAIARB6AJqQQhqQQApA4iIgIAANwMAIAZBCGpCADcDACAEQQA2AsgEIARCyJL3lf/M+YTqADcD6AIgBEHAADYCzARBACEFA0ACQCACQYABRw0AIAQgBCkDqAMiCEKAAXw3A6gDAkAgCEKAf1QNACAEIAQpA7ADQgF8NwOwAwtBACECIARB6AJqQQAQg4CAgAALIAQgAkEBajYCyAQgBEHoAmogAmpB4ABqIARBwABqIAVqLQAAOgAAAkAgBUE/Rg0AIAVBAWohBSAEKALIBCECDAELCyAEQegCaiAEQcAAahCEgICAACADQQhqIAQpA0g3AAAgAyAEKQNANwAAIANBGGogCSkDADcAACADQRBqIAopAwA3AAAgA0EgaiEDIAAgB0YhAiAAQQFqIQAgAkUNAAsLQQAhAiAEQaADakEAKQO4iICAADcDACAEQZgDakEAKQOwiICAADcDACAEQZADakEAKQOoiICAADcDACAEQYgDakEAKQOgiICAADcDACAEQegCakEYakEAKQOYiICAADcDACAEQegCakEQakEAKQOQiICAADcDACAEQegCakEIakEAKQOIiICAADcDACAEQbADakIANwMAIARBADYCyAQgBEIANwOoAyAEIAEgB0EFdGsiAK1CiJL3lf/M+YTqAIU3A+gCIAQgADYCzARBACEFA0ACQCACQYABRw0AIAQgBCkDqAMiCEKAAXw3A6gDAkAgCEKAf1QNACAEIAQpA7ADQgF8NwOwAwtBACECIARB6AJqQQAQg4CAgAALIAQgAkEBajYCyAQgBEHoAmogAmpB4ABqIARBwABqIAVqLQAAOgAAAkAgBUE/Rg0AIAVBAWohBSAEKALIBCECDAELCyAEQegCaiAEEISAgIAAIAMgBCAA/AoAAAsgBEHQBGokgICAgAAL1RkUBX8FfgF/AX4BfwF+AX8BfgF/An4BfwF+AX8DfgF/AX4BfwF+AX8DfiOAgICAAEGAEGsiBCSAgICAAEEAIQUDQCAEQYAIaiAFaiIGIAAgBWoiBykDACABIAVqIggpAwCFNwMAIAZBCGogB0EIaikDACAIQQhqKQMAhTcDACAFQRBqIgVBgAhHDQALIAQgBEGACGpBgAj8CgAAAkAgA0UNAEGAeCEFA0AgBCAFaiIGQYAIaiIHIAcpAwAgAiAFaiIHQYAIaikDAIU3AwAgBkGICGoiCCAIKQMAIAdBiAhqKQMAhTcDACAGQZAIaiIIIAgpAwAgB0GQCGopAwCFNwMAIAZBmAhqIgYgBikDACAHQZgIaikDAIU3AwAgBUEgaiIFDQALC0EAIQYDQCAEQYAIaiAGaiIFIAVBOGoiBykDACIJIAVBGGoiCCkDACIKfCAKQgGGQv7///8fgyAJQv////8Pg358IgogBUH4AGoiASkDAIVCIIkiCyAFQdgAaiIAKQMAIgx8IAxCAYZC/v///x+DIAtC/////w+DfnwiDCAJhUIoiSIJIAp8IAlC/////w+DIApCAYZC/v///x+DfnwiCiALhUIwiSILIAVBKGoiAykDACINIAVBCGoiDikDACIPfCAPQgGGQv7///8fgyANQv////8Pg358Ig8gBUHoAGoiECkDAIVCIIkiESAFQcgAaiISKQMAIhN8IBNCAYZC/v///x+DIBFC/////w+DfnwiEyANhUIoiSINIA98IA1C/////w+DIA9CAYZC/v///x+DfnwiDyARhUIwiSIRIBN8IBFC/////w+DIBNCAYZC/v///x+DfnwiEyANhUIBiSINIAVBIGoiFCkDACIVIAUpAwAiFnwgFkIBhkL+////H4MgFUL/////D4N+fCIWIAVB4ABqIhcpAwCFQiCJIhggBUHAAGoiGSkDACIafCAaQgGGQv7///8fgyAYQv////8Pg358IhogFYVCKIkiFSAWfCAVQv////8PgyAWQgGGQv7///8fg358IhZ8IA1C/////w+DIBZCAYZC/v///x+DfnwiG4VCIIkiHCAFQTBqIh0pAwAiHiAFQRBqIh8pAwAiIHwgIEIBhkL+////H4MgHkL/////D4N+fCIgIAVB8ABqIiEpAwCFQiCJIiIgBUHQAGoiBSkDACIjfCAjQgGGQv7///8fgyAiQv////8Pg358IiMgHoVCKIkiHiAgfCAeQv////8PgyAgQgGGQv7///8fg358IiAgIoVCMIkiIiAjfCAiQv////8PgyAjQgGGQv7///8fg358IiN8IBxC/////w+DICNCAYZC/v///x+DfnwiJCANhUIoiSINIBt8IA1C/////w+DIBtCAYZC/v///x+DfnwiGzcDACABIBsgHIVCMIkiGzcDACAFIBsgJHwgG0L/////D4MgJEIBhkL+////H4N+fCIbNwMAIAMgGyANhUIBiTcDACAXIAsgDHwgC0L/////D4MgDEIBhkL+////H4N+fCILICMgHoVCAYkiDCAPfCAMQv////8PgyAPQgGGQv7///8fg358Ig0gFiAYhUIwiSIPhUIgiSIWfCALQgGGQv7///8fgyAWQv////8Pg358IhggDIVCKIkiDCANfCAMQv////8PgyANQgGGQv7///8fg358IhsgFoVCMIkiDTcDACAOIBs3AwAgACANIBh8IA1C/////w+DIBhCAYZC/v///x+DfnwiDTcDACAdIA0gDIVCAYk3AwAgECALIAmFQgGJIgkgIHwgCUL/////D4MgIEIBhkL+////H4N+fCILIBGFQiCJIgwgDyAafCAPQv////8PgyAaQgGGQv7///8fg358Ig18IAxC/////w+DIA1CAYZC/v///x+DfnwiDyAJhUIoiSIJIAt8IAlC/////w+DIAtCAYZC/v///x+DfnwiESAMhUIwiSILNwMAIB8gETcDACAZIAsgD3wgC0L/////D4MgD0IBhkL+////H4N+fCILNwMAIAcgCyAJhUIBiTcDACAhIAogDSAVhUIBiSIJfCAKQgGGQv7///8fgyAJQv////8Pg358IgogIoVCIIkiCyATfCALQv////8PgyATQgGGQv7///8fg358IgwgCYVCKIkiCSAKfCAJQv////8PgyAKQgGGQv7///8fg358Ig0gC4VCMIkiCjcDACAIIA03AwAgEiAKIAx8IApC/////w+DIAxCAYZC/v///x+DfnwiCjcDACAUIAogCYVCAYk3AwAgBkGAAWoiBkGACEcNAAtBACEGA0AgBEGACGogBmoiBSAFQYgDaiIHKQMAIgkgBUGIAWoiCCkDACIKfCAKQgGGQv7///8fgyAJQv////8Pg358IgogBUGIB2oiASkDAIVCIIkiCyAFQYgFaiIAKQMAIgx8IAxCAYZC/v///x+DIAtC/////w+DfnwiDCAJhUIoiSIJIAp8IAlC/////w+DIApCAYZC/v///x+DfnwiCiALhUIwiSILIAVBiAJqIgMpAwAiDSAFQQhqIg4pAwAiD3wgD0IBhkL+////H4MgDUL/////D4N+fCIPIAVBiAZqIhApAwCFQiCJIhEgBUGIBGoiEikDACITfCATQgGGQv7///8fgyARQv////8Pg358IhMgDYVCKIkiDSAPfCANQv////8PgyAPQgGGQv7///8fg358Ig8gEYVCMIkiESATfCARQv////8PgyATQgGGQv7///8fg358IhMgDYVCAYkiDSAFQYACaiIUKQMAIhUgBSkDACIWfCAWQgGGQv7///8fgyAVQv////8Pg358IhYgBUGABmoiFykDAIVCIIkiGCAFQYAEaiIZKQMAIhp8IBpCAYZC/v///x+DIBhC/////w+DfnwiGiAVhUIoiSIVIBZ8IBVC/////w+DIBZCAYZC/v///x+DfnwiFnwgDUL/////D4MgFkIBhkL+////H4N+fCIbhUIgiSIcIAVBgANqIh0pAwAiHiAFQYABaiIfKQMAIiB8ICBCAYZC/v///x+DIB5C/////w+DfnwiICAFQYAHaiIhKQMAhUIgiSIiIAVBgAVqIgUpAwAiI3wgI0IBhkL+////H4MgIkL/////D4N+fCIjIB6FQiiJIh4gIHwgHkL/////D4MgIEIBhkL+////H4N+fCIgICKFQjCJIiIgI3wgIkL/////D4MgI0IBhkL+////H4N+fCIjfCAcQv////8PgyAjQgGGQv7///8fg358IiQgDYVCKIkiDSAbfCANQv////8PgyAbQgGGQv7///8fg358Ihs3AwAgASAbIByFQjCJIhs3AwAgBSAbICR8IBtC/////w+DICRCAYZC/v///x+DfnwiGzcDACADIBsgDYVCAYk3AwAgFyALIAx8IAtC/////w+DIAxCAYZC/v///x+DfnwiCyAjIB6FQgGJIgwgD3wgDEL/////D4MgD0IBhkL+////H4N+fCINIBYgGIVCMIkiD4VCIIkiFnwgC0IBhkL+////H4MgFkL/////D4N+fCIYIAyFQiiJIgwgDXwgDEL/////D4MgDUIBhkL+////H4N+fCIbIBaFQjCJIg03AwAgDiAbNwMAIAAgDSAYfCANQv////8PgyAYQgGGQv7///8fg358Ig03AwAgHSANIAyFQgGJNwMAIBAgCyAJhUIBiSIJICB8IAlC/////w+DICBCAYZC/v///x+DfnwiCyARhUIgiSIMIA8gGnwgD0L/////D4MgGkIBhkL+////H4N+fCINfCAMQv////8PgyANQgGGQv7///8fg358Ig8gCYVCKIkiCSALfCAJQv////8PgyALQgGGQv7///8fg358IhEgDIVCMIkiCzcDACAfIBE3AwAgGSALIA98IAtC/////w+DIA9CAYZC/v///x+DfnwiCzcDACAHIAsgCYVCAYk3AwAgISAKIA0gFYVCAYkiCXwgCkIBhkL+////H4MgCUL/////D4N+fCIKICKFQiCJIgsgE3wgC0L/////D4MgE0IBhkL+////H4N+fCIMIAmFQiiJIgkgCnwgCUL/////D4MgCkIBhkL+////H4N+fCINIAuFQjCJIgo3AwAgCCANNwMAIBIgCiAMfCAKQv////8PgyAMQgGGQv7///8fg358Igo3AwAgFCAKIAmFQgGJNwMAIAZBEGoiBkGAAUcNAAtBgHghBQNAIAIgBWoiBkGACGogBCAFaiIHQYAIaikDACAEQYAIaiAFaiIIQYAIaikDAIU3AwAgBkGICGogB0GICGopAwAgCEGICGopAwCFNwMAIAVBEGoiBQ0ACyAEQYAQaiSAgICAAAuGAwIDfwF+I4CAgIAAQbACayICJICAgIAAIAJBkAFqQgA3AwBBACEDIAJBADYCqAIgAkGAAWpBACkDuIiAgAA3AwAgAkH4AGpBACkDsIiAgAA3AwAgAkHwAGpBACkDqIiAgAA3AwAgAkHoAGpBACkDoIiAgAA3AwAgAkHgAGpBACkDmIiAgAA3AwAgAkHYAGpBACkDkIiAgAA3AwAgAkHQAGpBACkDiIiAgAA3AwAgAkIANwOIASACIAGtQoiS95X/zPmE6gCFNwNIIAIgATYCrAICQCAARQ0AA0ACQCACKAKoAiIEQYABRw0AIAIgAikDiAEiBUKAAXw3A4gBAkAgBUKAf1QNACACIAIpA5ABQgF8NwOQAQtBACEEIAJByABqQQAQg4CAgAALIAIgBEEBajYCqAIgAkHIAGogBGpB4ABqIANBgIqAgABqLQAAOgAAIAAgA0EBaiIDRw0ACwsgAkHIAGogAhCEgICAAEGAioCAACACIAH8CgAAIAJBsAJqJICAgIAACwuIAgEAQYAIC4ACCMm882fmCWo7p8qEha5nuyv4lP5y82488TYdXzr1T6XRguatf1IOUR9sPiuMaAWba71B+6vZgx95IX4TGc3gWwABAgMEBQYHCAkKCwwNDg8OCgQICQ8NBgEMAAILBwUDCwgMAAUCDw0KDgMGBwEJBAcJAwENDAsOAgYFCgQADwgJAAUHAgQKDw4BCwwGCAMNAgwGCgALCAMEDQcFDw4BCQwFAQ8ODQQKAAcGAwkCCAsNCwcODAEDCQUADwQIBgIKBg8OCQsDAAgMAg0HAQQKBQoCCAQHBgEFDwsJDgMMDQAAAQIDBAUGBwgJCgsMDQ4PDgoECAkPDQYBDAACCwcFAwCGAQRuYW1lAAwLYXJnb24yLndhc20BUQgABmlvX3B0cgEIcHJvZ3Jlc3MCCGFyZ29uMmlkAwtiMl9jb21wcmVzcwQIYjJfZmluYWwFBmhwcmltZQYKZmlsbF9ibG9jawcHYmxha2UyYgcSAQAPX19zdGFja19wb2ludGVyCQoBAAcucm9kYXRhADgJcHJvZHVjZXJzAQxwcm9jZXNzZWQtYnkBDFVidW50dSBjbGFuZxExOC4xLjMgKDF1YnVudHUxKQA5D3RhcmdldF9mZWF0dXJlcwMrC2J1bGstbWVtb3J5Kw9tdXRhYmxlLWdsb2JhbHMrCHNpZ24tZXh0";
+const { Vault, VaultError, IntegrityError, ENTRY_TYPES, ROLE_LABELS } = N2V;
+
+// ------------------------------------------------------------------ DOM-Helfer (nur textContent, kein innerHTML für Daten)
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "text") el.textContent = v;
+    else if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "value") el.value = v;
+    else if (k === "checked") el.checked = !!v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)) if (c !== null && c !== undefined && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return el;
+}
+const ICONS = {
+  back: "M15 5l-7 7 7 7", close: "M6 6l12 12M18 6L6 18", search: "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4",
+  more: "M12 5v.01M12 12v.01M12 19v.01", plus: "M12 5v14M5 12h14", copy: "M9 9h10v10H9zM5 15V5h10",
+  eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z", eyeoff: "M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3 3.6M6.6 6.6C3.8 8.4 2 12 2 12s4 7 10 7c1.7 0 3.2-.4 4.5-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2",
+  edit: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4", trash: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",
+  folder: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", lock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3",
+  person: "M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8zM4 21a8 8 0 0 1 16 0", chev: "M9 6l6 6-6 6", upload: "M12 16V4M7 9l5-5 5 5M4 20h16",
+  share: "M18 8a3 3 0 1 0 0-6a3 3 0 1 0 0 6zM6 15a3 3 0 1 0 0-6a3 3 0 1 0 0 6zM18 22a3 3 0 1 0 0-6a3 3 0 1 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4",
+  settings: "M12 15a3 3 0 1 0 0-6a3 3 0 1 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
+  key: "M15 7a4 4 0 1 1-3.5 6L5 19.5V22H2v-3l6.5-6.5A4 4 0 0 1 15 7zM16 8h.01", dice: "M4 4h16v16H4zM8.5 8.5h.01M15.5 15.5h.01M15.5 8.5h.01M8.5 15.5h.01M12 12h.01",
+  link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1", clip: "M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7",
+  download: "M12 4v12M7 11l5 5 5-5M4 20h16", file: "M14 3H6v18h12V7zM14 3v4h4",
+};
+function icon(n, cls) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", cls || "ico"); s.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", ICONS[n]); s.append(p);
+  return s;
+}
+function logo() { return h("img", { src: "data:image/png;base64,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", alt: "xiTel", class: "logo" }); }
+const ib = (name, label, onclick, extra) => h("button", { class: "ib", "aria-label": label, title: label, onclick, ...(extra || {}) }, icon(name));
+const PALETTE = ["#0063b1", "#8764b8", "#038387", "#c239b3", "#ca5010", "#498205", "#e3008c", "#4f6bed", "#00897b", "#986f0b"];
+function avatar(name) {
+  let x = 0; for (const c of name || "?") x = (x * 31 + c.codePointAt(0)) >>> 0;
+  return h("div", { class: "av", style: `background:${PALETTE[x % PALETTE.length]}`, text: Array.from((name || "?").trim())[0]?.toUpperCase() || "?" });
+}
+const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+function fmtDate(s) { try { return new Date(s).toLocaleString("de-AT", { dateStyle: "medium", timeStyle: "short" }); } catch (e) { return s; } }
+function fmtSize(n) { return n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1048576).toFixed(1)} MB`; }
+
+// ------------------------------------------------------------------ Snackbar, Dialoge
+let snackT;
+function snack(msg, bad) {
+  document.querySelectorAll(".snack").forEach((s) => s.remove());
+  const s = h("div", { class: "snack" + (bad ? " bad" : ""), role: "status", text: msg });
+  document.body.append(s);
+  clearTimeout(snackT); snackT = setTimeout(() => s.remove(), bad ? 5000 : 2600);
+}
+function errMsg(e) {
+  if (e instanceof VaultError) return e.message;
+  console.error(e);
+  return "Unerwarteter Fehler: " + (e && e.message ? e.message : e);
+}
+function dialog(title, text, actions, body) {
+  return new Promise((res) => {
+    const close = (v) => { sc.remove(); res(v); };
+    const sc = h("div", { class: "scrim", onclick: (ev) => { if (ev.target === sc) close(null); } },
+      h("div", { class: "dlg", role: "dialog", "aria-modal": "true", "aria-label": title },
+        h("h3", { text: title }), text ? h("p", { text }) : null, body || null,
+        h("div", { class: "acts" }, actions.map(([label, val, cls]) => h("button", { class: "btn " + (cls || ""), text: label, onclick: () => close(val) })))));
+    document.body.append(sc);
+    sc.querySelector(".btn:last-child").focus();
+  });
+}
+const confirmDlg = (title, text, ok = "OK", danger) => dialog(title, text, [["Abbrechen", false], [ok, true, danger ? "pri dang" : "pri"]]);
+function menu(items) {
+  const sc = h("div", { class: "scrim", onclick: (ev) => { if (ev.target === sc) sc.remove(); } },
+    h("div", { class: "dlg menu" }, items.filter(Boolean).map(([ic, label, fn]) =>
+      h("button", { class: "row", onclick: () => { sc.remove(); fn(); } }, h("div", { class: "fi" }, icon(ic)), h("div", { class: "t" }, h("b", { text: label }))))));
+  document.body.append(sc);
+}
+
+// ------------------------------------------------------------------ Speicher auf dem Gerät (IndexedDB, Fallback: nur RAM)
+const MEM = {};
+let idbP = null;
+function idb() {
+  if (!idbP) idbP = new Promise((res) => {
+    try {
+      const r = indexedDB.open("nis2vault-mobil", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("kv");
+      r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+    } catch (e) { res(null); }
+  });
+  return idbP;
+}
+async function sget(k) {
+  const db = await idb();
+  if (!db) return MEM[k];
+  return new Promise((res) => { const r = db.transaction("kv").objectStore("kv").get(k); r.onsuccess = () => res(r.result); r.onerror = () => res(MEM[k]); });
+}
+async function sset(k, v) {
+  MEM[k] = v;
+  const db = await idb();
+  if (!db) return;
+  return new Promise((res, rej) => {
+    const t = db.transaction("kv", "readwrite");
+    if (v === undefined) t.objectStore("kv").delete(k); else t.objectStore("kv").put(v, k);
+    t.oncomplete = () => res(); t.onerror = () => rej(t.error);
+  });
+}
+const SETTINGS_DEFAULT = { idle: 5, bg: 30, user: "" };
+let SETTINGS = { ...SETTINGS_DEFAULT };
+
+// ------------------------------------------------------------------ Argon2id (WebAssembly im Worker)
+const WORKER_SRC = `
+let mod;
+onmessage = async (ev) => {
+  const { pw, salt, t, m, p, n, wasm } = ev.data;
+  try {
+    if (!mod) mod = await WebAssembly.compile(wasm);
+    const X = (await WebAssembly.instantiate(mod)).exports;
+    const io = new Uint8Array(X.memory.buffer, X.io_ptr(), 4096);
+    io.set(pw); io.set(salt, pw.length); pw.fill(0);
+    const rc = X.argon2id(pw.length, salt.length, t, m, p, n);
+    if (rc) throw new Error("Argon2-Fehler " + rc);
+    const out = new Uint8Array(X.memory.buffer, X.io_ptr(), n).slice();
+    new Uint8Array(X.memory.buffer, X.io_ptr(), 4096).fill(0);
+    postMessage({ out });
+  } catch (e) { postMessage({ err: String(e && e.message || e) }); }
+};`;
+let wasmBytes = null;
+const getWasm = () => wasmBytes || (wasmBytes = N2V.b64d(WASM_B64));
+async function argon2Direct(pw, salt, t, m, p, n) {
+  const X = (await WebAssembly.instantiate(getWasm())).instance.exports;
+  const io = new Uint8Array(X.memory.buffer, X.io_ptr(), 4096);
+  io.set(pw); io.set(salt, pw.length);
+  const rc = X.argon2id(pw.length, salt.length, t, m, p, n);
+  if (rc) throw new Error("Argon2-Fehler " + rc);
+  const out = new Uint8Array(X.memory.buffer, X.io_ptr(), n).slice();
+  io.fill(0);
+  return out;
+}
+function argon2(pw, salt, t, m, p, n) {
+  let w, url;
+  try { url = URL.createObjectURL(new Blob([WORKER_SRC], { type: "text/javascript" })); w = new Worker(url); }
+  catch (e) { if (url) URL.revokeObjectURL(url); return argon2Direct(pw, salt, t, m, p, n); }
+  return new Promise((res, rej) => {
+    const done = () => { w.terminate(); URL.revokeObjectURL(url); };
+    w.onmessage = (ev) => { done(); ev.data.err ? rej(new Error(ev.data.err)) : res(ev.data.out); };
+    w.onerror = (ev) => { ev.preventDefault(); done(); argon2Direct(pw, salt, t, m, p, n).then(res, rej); };
+    w.postMessage({ pw: pw.slice(), salt, t, m, p, n, wasm: getWasm() });
+  });
+}
+
+// ------------------------------------------------------------------ Zustand
+let STORE = null;      // { name, text, importedAt, baseSeq, dirty, logOnly, vid }
+let V = null;          // entsperrter Tresor
+let lastInput = Date.now(), hiddenAt = null, idleTimer = null, totpTimer = null;
+const app = document.getElementById("app");
+
+let persistQ = Promise.resolve();
+function persist(contentChanged) {   // nacheinander, nie parallel speichern
+  const v = V;
+  persistQ = persistQ.then(async () => {
+    if (!v || !v.vk) return;
+    await v.save();
+    STORE.text = v.serialize();
+    if (contentChanged) STORE.dirty = true; else STORE.logOnly = true;
+    STORE.changes = (STORE.changes || 0) + (contentChanged ? 1 : 0);
+    await sset("vault", STORE);
+  }).catch((e) => snack("Speichern fehlgeschlagen: " + errMsg(e), true));
+  return persistQ;
+}
+async function persistRaw() {   // nach Fehlversuch (Sperrzähler, ausstehender Audit-Eintrag)
+  if (!STORE || !LOGINV) return;
+  STORE.text = LOGINV.serialize(); STORE.logOnly = true;
+  await sset("vault", STORE);
+}
+
+// ------------------------------------------------------------------ Sperren
+function lock(reason) {
+  if (V) { const v = V; V = null; persistQ.then(() => v.wipe()); }
+  closeAllSheets();
+  clearInterval(totpTimer);
+  document.querySelectorAll(".scrim").forEach((s) => s.remove());
+  renderLogin(reason);
+}
+function touch() { lastInput = Date.now(); }
+["pointerdown", "keydown", "input", "scroll"].forEach((ev) => addEventListener(ev, touch, { passive: true, capture: true }));
+setInterval(() => {
+  if (V && Date.now() - lastInput > SETTINGS.idle * 60000) lock("Automatisch gesperrt (Inaktivität).");
+}, 5000);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { hiddenAt = Date.now(); if (V && SETTINGS.bg === 0) lock("Gesperrt (App im Hintergrund)."); }
+  else if (V && hiddenAt && Date.now() - hiddenAt > SETTINGS.bg * 1000) lock("Gesperrt (App war im Hintergrund).");
+});
+
+// ------------------------------------------------------------------ Zurück-Taste (Android): Blätter als Verlaufseinträge
+const SHEETS = [];
+function openSheet(el) {
+  SHEETS.push(el); document.body.append(el);
+  history.pushState({ sheet: SHEETS.length }, "");
+}
+function closeTopSheet() { if (SHEETS.length) history.back(); }
+let ignorePop = false;
+addEventListener("popstate", () => {
+  if (ignorePop) { ignorePop = false; return; }
+  const top = SHEETS.pop();
+  if (top) { top.remove(); if (top._onclose) top._onclose(); }
+  if (!SHEETS.length) clearInterval(totpTimer);
+});
+function closeAllSheets() {
+  const n = SHEETS.length;
+  while (SHEETS.length) SHEETS.pop().remove();
+  if (n) { ignorePop = true; history.go(-n); }
+}
+
+// ------------------------------------------------------------------ Datei laden
+function pickFile(accept) {
+  return new Promise((res) => {
+    const i = h("input", { type: "file", accept: accept || "", class: "hidden" });
+    i.addEventListener("change", () => { res(i.files[0] || null); i.remove(); });
+    document.body.append(i); i.click();
+  });
+}
+async function importVault() {
+  const f = await pickFile();
+  if (!f) return;
+  try {
+    if (f.size > 200 * 1048576) throw new VaultError("Datei ist zu groß.");
+    const text = await f.text();
+    const v = Vault.parse(text);
+    if (STORE && STORE.dirty) {
+      const ok = await confirmDlg("Änderungen am Handy überschreiben?",
+        `Auf diesem Handy gibt es ${plural(STORE.changes || 1, "Änderung", "Änderungen")}, die noch nicht exportiert wurde(n). Beim Laden der neuen Datei gehen sie verloren.`, "Überschreiben", true);
+      if (!ok) return;
+    }
+    if (STORE && STORE.vid && STORE.vid !== v.vid) {
+      const ok = await confirmDlg("Anderer Tresor", "Diese Datei gehört zu einem anderen Tresor als bisher. Trotzdem laden?", "Laden");
+      if (!ok) return;
+    }
+    const seq = (v.doc.audit || []).length;
+    STORE = { name: f.name, text, importedAt: new Date().toISOString(), baseSeq: seq, dirty: false, logOnly: false, changes: 0, vid: v.vid };
+    await sset("vault", STORE);
+    snack("Tresordatei geladen.");
+    renderLogin();
+  } catch (e) { snack(errMsg(e), true); }
+}
+
+// ------------------------------------------------------------------ Anmeldung
+let LOGINV = null;
+async function renderLogin(notice) {
+  LOGINV = null;
+  clearInterval(totpTimer);
+  app.replaceChildren();
+  const wrap = h("div", { class: "login" }, h("div", { class: "brand" }, logo(), h("h1", { text: "xiTel Passwort Tresor" }), h("div", { class: "muted", text: "mobil" })));
+  app.append(wrap);
+  if (notice) wrap.append(h("div", { class: "banner info" }, icon("lock"), h("div", { class: "t", text: notice })));
+  if (!STORE) {
+    wrap.append(h("div", { class: "card" },
+      h("div", { style: "padding:18px 16px" },
+        h("p", { style: "margin:0 0 14px", text: "Kopiere die Tresordatei (tresor.n2v) vom PC auf dieses Handy und öffne sie hier. Sie bleibt verschlüsselt auf dem Gerät gespeichert." }),
+        h("button", { class: "btn pri block", onclick: importVault }, icon("upload"), "Tresordatei öffnen"))));
+    wrap.append(h("p", { class: "note", text: `Version ${APP_VERSION}. Alle Daten bleiben auf diesem Gerät – die App sendet nichts ins Internet.` }));
+    return;
+  }
+  let v;
+  try { v = LOGINV = Vault.parse(STORE.text); } catch (e) { wrap.append(h("div", { class: "banner bad", text: errMsg(e) })); return; }
+  const names = Object.keys(v.doc.users || {});
+  const user = h("input", { class: "in", autocomplete: "username", autocapitalize: "none", autocorrect: "off", spellcheck: "false", value: SETTINGS.user || "", list: "n2v-users" });
+  const userList = h("datalist", { id: "n2v-users" }, names.map((n) => h("option", { value: n })));
+  const pw = h("input", { class: "in", type: "password", autocomplete: "current-password", enterkeyhint: "go" });
+  const pwShow = ib("eye", "Kennwort anzeigen", () => { pw.type = pw.type === "password" ? "text" : "password"; });
+  let kfHash = null, kfSource = null;
+  const kfText = h("div", { class: "t" }), kfBtn = h("button", { class: "btn", type: "button" });
+  const remember = h("input", { type: "checkbox" });
+  const rememberRow = h("label", { class: "chk" }, remember, h("span", { text: "Keyfile auf diesem Gerät merken" }));
+  const allowRemember = v.policy.allow_remember_keyfile !== false;
+  async function refreshKf() {
+    const u = user.value.trim();
+    kfHash = null; kfSource = null;
+    const saved = u ? await sget(`kf:${v.vid}:${u}`) : null;
+    if (saved && allowRemember) {
+      kfHash = N2V.b64d(saved); kfSource = "device";
+      kfText.replaceChildren(h("b", { text: "Gemerktes Keyfile" }), h("div", { class: "muted small", text: "Auf diesem Gerät gespeichert" }));
+      kfBtn.textContent = "Vergessen";
+      kfBtn.onclick = async () => { await sset(`kf:${v.vid}:${u}`, undefined); refreshKf(); snack("Keyfile vergessen."); };
+      rememberRow.classList.add("hidden");
+    } else {
+      if (saved && !allowRemember) await sset(`kf:${v.vid}:${u}`, undefined);
+      kfText.replaceChildren(h("b", { text: "Keyfile" }), h("div", { class: "muted small", text: "Noch nicht gewählt" }));
+      kfBtn.textContent = "Auswählen";
+      kfBtn.onclick = async () => {
+        const f = await pickFile();
+        if (!f) return;
+        try {
+          if (f.size > 1048576) throw new VaultError("Das ist kein Keyfile (zu groß).");
+          kfHash = N2V.keyfileHash(new Uint8Array(await f.arrayBuffer())); kfSource = "file";
+          kfText.replaceChildren(h("b", { text: f.name }), h("div", { class: "muted small", text: "Keyfile gewählt" }));
+          kfBtn.textContent = "Ändern";
+        } catch (e) { snack(errMsg(e), true); }
+      };
+      rememberRow.classList.toggle("hidden", !allowRemember);
+    }
+  }
+  user.addEventListener("change", refreshKf);
+  const err = h("div", { class: "err", role: "alert" });
+  const go = h("button", { class: "btn pri block", type: "submit", style: "margin-top:14px" }, icon("lock"), "Entsperren");
+  const form = h("form", { autocomplete: "on" },
+    h("div", { class: "card" },
+      h("div", { class: "row" }, h("div", { class: "fi" }, icon("file")),
+        h("div", { class: "t" }, h("b", { text: STORE.name || "tresor.n2v" }),
+          h("span", { text: STORE.dirty ? "Geändert am Handy – noch nicht exportiert" : `Geladen am ${fmtDate(STORE.importedAt)}` })),
+        ib("more", "Datei", () => menu([
+          ["upload", "Andere/neuere Datei laden", importVault],
+          ["share", "Exportieren (zurück auf den PC)", openExport],
+          ["trash", "Tresor von diesem Gerät entfernen", removeVault]]))),
+      h("label", { class: "f" }, h("span", { text: "Benutzer" }), user, userList),
+      h("label", { class: "f" }, h("span", { text: "Master-Passwort" }), h("div", { class: "inrow" }, pw, pwShow)),
+      h("div", { class: "kfbox" }, h("div", { class: "fi" }, icon("key")), kfText, kfBtn),
+      rememberRow),
+    err, go);
+  const hints = h("div");
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    err.textContent = "";
+    let u = user.value.trim();
+    if (!u || !pw.value) { err.textContent = "Bitte Benutzer und Master-Passwort eingeben."; return; }
+    if (!v.doc.users[u]) {   // Handy-Tastatur schreibt oft groß: eindeutigen Namen ohne Groß-/Kleinschreibung suchen
+      const m = names.filter((n) => n.toLocaleLowerCase() === u.toLocaleLowerCase());
+      if (m.length === 1) { u = m[0]; user.value = u; await refreshKf(); }
+    }
+    hints.replaceChildren();
+    go.disabled = true; go.replaceChildren(h("span", { class: "spin" }), "Schlüssel wird berechnet …");
+    try {
+      const vv = Vault.parse(STORE.text); LOGINV = vv;
+      await vv.unlock(u, pw.value, v.keyfileRequired(u) === false ? null : kfHash, argon2, kfSource);
+      pw.value = "";
+      if (remember.checked && kfSource === "file" && allowRemember) await sset(`kf:${vv.vid}:${u}`, N2V.b64e(kfHash));
+      SETTINGS.user = u; await sset("settings", SETTINGS);
+      V = vv; LOGINV = null; touch();
+      await persist(false);
+      renderMain();
+      const warn = V.mustRotate();
+      if (warn) snack(`${warn} – bitte am PC ändern.`, true);
+    } catch (e) {
+      if (LOGINV && LOGINV.forgetKeyfileRequested) { await sset(`kf:${LOGINV.vid}:${u}`, undefined); refreshKf(); }
+      await persistRaw();
+      err.textContent = errMsg(e);
+      if (e && e.badCredentials) hints.replaceChildren(h("div", { class: "card", style: "margin-top:12px" }, h("div", { style: "padding:12px 16px" },
+        h("b", { text: "Bitte prüfen:" }),
+        h("ul", { style: "margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14px" },
+          h("li", { text: "Keyfile: genau dieselbe Datei wie am PC (z. B. alice.key vom USB-Stick). Ist das Keyfile am PC nur „gemerkt“, die Originaldatei verwenden." }),
+          h("li", { text: "Master-Passwort: Großschreibung, Sonderzeichen und Ziffern auf der Handy-Tastatur – mit dem Auge-Symbol anzeigen und kontrollieren." }),
+          h("li", { text: `Tresordatei aktuell? Sie wurde am ${fmtDate(STORE.importedAt)} geladen. Wurde das Passwort am PC danach geändert, die neue Datei laden.` })))));
+      go.disabled = false; go.replaceChildren(icon("lock"), "Entsperren");
+    }
+  });
+  wrap.append(form, hints, h("p", { class: "note", text: `Version ${APP_VERSION} · alle Daten bleiben auf diesem Gerät.` }));
+  await refreshKf();
+  (user.value ? pw : user).focus();
+}
+async function removeVault() {
+  const ok = await confirmDlg("Tresor vom Gerät entfernen?",
+    (STORE && STORE.dirty ? "Achtung: Änderungen am Handy wurden noch nicht exportiert und gehen verloren. " : "") +
+    "Die verschlüsselte Kopie und gemerkte Keyfiles werden von diesem Handy gelöscht. Die Datei am PC bleibt unverändert.", "Entfernen", true);
+  if (!ok) return;
+  const db = await idb();
+  if (db) await new Promise((res) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").clear(); t.oncomplete = res; t.onerror = res; });
+  for (const k of Object.keys(MEM)) delete MEM[k];
+  STORE = null; SETTINGS = { ...SETTINGS_DEFAULT };
+  renderLogin("Tresor wurde von diesem Gerät entfernt.");
+}
+
+// ------------------------------------------------------------------ Hauptansicht
+let FOLDER = null, QUERY = "";
+function entriesIn(fid) {
+  return Object.entries(V.entries).filter(([, e]) => e.folder === fid).sort((a, b) => a[1].name.localeCompare(b[1].name, "de"));
+}
+function entryRow(eid, e, showPath) {
+  const t = e.type || "login";
+  const sub = showPath ? V.folderPath(e.folder) : (e.username || ENTRY_TYPES[t].label);
+  const weak = e.password && N2V.entryIsWeak(e.password);
+  return h("button", { class: "row", onclick: () => openDetail(eid) }, avatar(e.name),
+    h("div", { class: "t" }, h("b", { text: e.name }), h("span", { text: sub })),
+    e.leak ? h("span", { class: "badge bad", text: "Leak" }) : weak ? h("span", { class: "badge", text: "schwach" }) : null,
+    icon("chev", "ico chev"));
+}
+function renderMain() {
+  if (!V) return renderLogin();
+  if (FOLDER && !V.fkeys[FOLDER]) FOLDER = null;
+  app.replaceChildren();
+  const list = V.folderList();
+  const title = FOLDER ? V.fname(FOLDER) : "Tresor";
+  const sub = `${V.user} · ${ROLE_LABELS[V.role]}`;
+  const bar = h("header", { class: "bar" },
+    FOLDER ? ib("back", "Zurück", () => { FOLDER = V.folders[FOLDER].parent && V.fkeys[V.folders[FOLDER].parent] ? V.folders[FOLDER].parent : null; renderMain(); }) : h("div", { style: "width:6px" }),
+    h("h1", {}, title, h("span", { class: "sub", text: sub })),
+    ib("lock", "Sperren", () => lock("Gesperrt.")),
+    ib("more", "Menü", () => menu([
+      ["share", "Exportieren (zurück auf den PC)", openExport],
+      ["upload", "Neuere Datei vom PC laden", async () => { lock(); await importVault(); }],
+      ["settings", "Einstellungen", openSettings]])));
+  const main = h("main");
+  app.append(bar, main);
+  if (STORE.dirty) main.append(h("div", { class: "banner warn" }, icon("share"),
+    h("div", { class: "t", text: `${plural(STORE.changes || 1, "Änderung", "Änderungen")} noch nicht auf den PC übertragen.` }),
+    h("button", { class: "btn", text: "Exportieren", onclick: openExport })));
+  const q = h("input", { type: "search", placeholder: "Suchen …", "aria-label": "Suchen", value: QUERY, enterkeyhint: "search" });
+  const results = h("div");
+  main.append(h("div", { class: "search" }, icon("search"), q), results);
+  const draw = () => {
+    QUERY = q.value;
+    results.replaceChildren();
+    const s = QUERY.trim().toLocaleLowerCase();
+    if (s) {
+      const hits = Object.entries(V.entries).filter(([, e]) => [e.name, e.username, e.url, ...(e.urls || []), e.notes].some((x) => (x || "").toLocaleLowerCase().includes(s)))
+        .sort((a, b) => a[1].name.localeCompare(b[1].name, "de"));
+      results.append(hits.length ? h("div", { class: "card" }, hits.map(([id, e]) => entryRow(id, e, true))) : h("div", { class: "empty", text: "Keine Treffer." }));
+      return;
+    }
+    if (FOLDER) {
+      const crumbs = h("div", { class: "crumbs" }, h("button", { text: "Alle Ordner", onclick: () => { FOLDER = null; renderMain(); } }));
+      for (const a of [...V.ancestors(FOLDER)].reverse().filter((f) => V.fkeys[f]))
+        crumbs.append(h("span", { text: "›" }), h("button", { text: V.fname(a), onclick: () => { FOLDER = a; renderMain(); } }));
+      results.append(crumbs);
+    }
+    const subs = list.filter((f) => FOLDER ? V.folders[f.id].parent === FOLDER : f.depth === 0);
+    if (subs.length) {
+      if (!FOLDER) {
+        const pers = subs.filter((f) => f.personal), team = subs.filter((f) => !f.personal);
+        if (pers.length) results.append(h("div", { class: "sect", text: "Nur für dich" }), h("div", { class: "card" }, pers.map(folderRow)));
+        if (team.length) results.append(h("div", { class: "sect", text: "Gemeinsam" }), h("div", { class: "card" }, team.map(folderRow)));
+      } else results.append(h("div", { class: "sect", text: "Unterordner" }), h("div", { class: "card" }, subs.map(folderRow)));
+    }
+    if (FOLDER) {
+      const ents = entriesIn(FOLDER);
+      results.append(h("div", { class: "sect", text: "Einträge" }),
+        ents.length ? h("div", { class: "card" }, ents.map(([id, e]) => entryRow(id, e))) : h("div", { class: "empty", text: V.canWriteIn(FOLDER) ? "Noch keine Einträge. Mit „Neu“ anlegen." : "Keine Einträge." }));
+    } else if (!list.length) results.append(h("div", { class: "empty", text: "Du hast noch auf keinen Ordner Zugriff. Bitte den Administrator um eine Freigabe." }));
+  };
+  function folderRow(f) {
+    const n = Object.values(V.entries).filter((e) => V.ancestors(e.folder).includes(f.id) || e.folder === f.id).length;
+    return h("button", { class: "row", onclick: () => { FOLDER = f.id; q.value = ""; renderMain(); } },
+      h("div", { class: "fi" + (f.personal ? " p" : "") }, icon(f.personal && f.depth === 0 ? "person" : "folder")),
+      h("div", { class: "t" }, h("b", { text: f.name }), h("span", { text: plural(n, "Eintrag", "Einträge") })), icon("chev", "ico chev"));
+  }
+  q.addEventListener("input", draw);
+  draw();
+  const writable = list.filter((f) => f.writable);
+  if (writable.length) app.append(h("button", { class: "fab", onclick: () => newEntry() }, icon("plus"), "Neu"));
+}
+
+// ------------------------------------------------------------------ Kopieren
+let clipT;
+async function copyText(text, what) {
+  let ok = false;
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true; } } catch (e) { ok = false; }
+  if (!ok) {
+    const ta = h("textarea", { style: "position:fixed;top:-100px;opacity:0", readonly: true }); ta.value = text;
+    document.body.append(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    ta.remove();
+  }
+  if (!ok) { snack("Kopieren nicht möglich.", true); return; }
+  snack(`${what} kopiert – wird nach 30 s aus der Zwischenablage entfernt.`);
+  clearTimeout(clipT);
+  clipT = setTimeout(async () => { try { if (document.hasFocus() && navigator.clipboard) await navigator.clipboard.writeText(""); } catch (e) { /* ignorieren */ } }, 30000);
+}
+
+// ------------------------------------------------------------------ Detail
+function sheetBar(title, leftIcon, actions) {
+  return h("header", { class: "bar" }, ib(leftIcon || "back", "Zurück", closeTopSheet), h("h1", { text: title }), actions || null);
+}
+function secretRow(label, getValue, opts = {}) {
+  const val = h("div", { class: opts.mono ? "mono" : "", text: opts.secret ? "••••••••••" : getValue() });
+  let shown = !opts.secret;
+  const acts = [];
+  if (opts.secret) acts.push(ib("eye", "Anzeigen", async (ev) => {
+    const btn = ev.currentTarget;
+    shown = !shown;
+    try { val.textContent = shown ? await opts.reveal("show") : "••••••••••"; } catch (e) { snack(errMsg(e), true); }
+    btn.replaceChildren(icon(shown ? "eyeoff" : "eye"));
+  }));
+  acts.push(ib("copy", "Kopieren", async () => {
+    try { copyText(opts.secret ? await opts.reveal("copy") : getValue(), label); } catch (e) { snack(errMsg(e), true); }
+  }));
+  return h("div", { class: "kv" }, h("div", { class: "t" }, h("span", { text: label }), val), acts);
+}
+function safeUrl(u) {
+  try { const x = new URL(u.includes("://") ? u : "https://" + u); return ["http:", "https:"].includes(x.protocol) ? x.href : null; } catch (e) { return null; }
+}
+function openDetail(eid) {
+  if (!V.entries[eid]) return;
+  const main = h("main");
+  const bar = h("header", { class: "bar" });
+  const sheet = h("div", { class: "sheet" }, bar, main);
+  sheet._refresh = () => { if (V && V.entries[eid]) fillDetail(eid, bar, main); else closeTopSheet(); };
+  sheet._onclose = () => { if (V) renderMain(); };
+  fillDetail(eid, bar, main);
+  openSheet(sheet);
+}
+function refreshTop() { const top = SHEETS[SHEETS.length - 1]; if (top && top._refresh) top._refresh(); }
+function fillDetail(eid, bar, main) {
+  clearInterval(totpTimer);
+  const e = V.entries[eid];
+  const t = e.type || "login", writable = V.canWriteIn(e.folder);
+  const reveal = (field) => async (mode) => { const v = V.readSecret(eid, field, mode); await persist(false); return v; };
+  const acts = writable ? [ib("edit", "Bearbeiten", () => editEntry(eid)), ib("trash", "Löschen", async () => {
+    if (!(await confirmDlg("Eintrag löschen?", `„${e.name}“ wird gelöscht. Das kann am Handy nicht rückgängig gemacht werden.`, "Löschen", true))) return;
+    try { V.entryDelete(eid); await persist(true); closeTopSheet(); snack("Gelöscht."); } catch (x) { snack(errMsg(x), true); }
+  })] : [];
+  bar.replaceChildren(...sheetBar(ENTRY_TYPES[t].label, "back", acts).childNodes);
+  main.replaceChildren();
+  main.append(h("div", { class: "hero" }, avatar(e.name), h("div", {}, h("h2", { text: e.name }), h("div", { class: "muted small", text: V.folderPath(e.folder) }))));
+  if (e.leak) main.append(h("div", { class: "banner bad" }, h("div", { class: "t", text: "Dieses Kennwort ist in Datenlecks aufgetaucht – bitte ändern." })));
+  const card = h("div", { class: "card" });
+  if (e.username) card.append(secretRow("Benutzername", () => e.username));
+  if (e.password || t === "login") card.append(secretRow("Kennwort", () => "", { secret: true, mono: true, reveal: reveal("password") }));
+  if (e.url) {
+    const href = safeUrl(e.url);
+    card.append(h("div", { class: "kv" }, h("div", { class: "t" }, h("span", { text: "Website" }),
+      h("div", {}, href ? h("a", { href, target: "_blank", rel: "noopener noreferrer", text: e.url }) : e.url)),
+      ib("copy", "Kopieren", () => copyText(e.url, "Adresse"))));
+  }
+  (e.urls || []).forEach((u, i) => {
+    const href = safeUrl(u);
+    card.append(h("div", { class: "kv" }, h("div", { class: "t" }, h("span", { text: `Website ${i + 2}` }),
+      h("div", {}, href ? h("a", { href, target: "_blank", rel: "noopener noreferrer", text: u }) : u)),
+      ib("copy", "Kopieren", () => copyText(u, "Adresse"))));
+  });
+  if (e.totp) {
+    const code = h("div", { class: "totp", text: "––– –––" });
+    const ns = "http://www.w3.org/2000/svg", ring = document.createElementNS(ns, "svg");
+    ring.setAttribute("viewBox", "0 0 36 36"); ring.setAttribute("class", "ring");
+    const bg = document.createElementNS(ns, "circle"), fg = document.createElementNS(ns, "circle");
+    for (const c of [bg, fg]) { c.setAttribute("cx", 18); c.setAttribute("cy", 18); c.setAttribute("r", 15); }
+    bg.setAttribute("stroke", "var(--surface2)"); fg.setAttribute("stroke", "var(--accent)"); fg.setAttribute("stroke-dasharray", "94.2"); fg.setAttribute("transform", "rotate(-90 18 18)");
+    ring.append(bg, fg);
+    let logged = false, cur = "";
+    const tick = () => {
+      if (!V || !V.entries[eid]) return clearInterval(totpTimer);
+      try {
+        const r = N2V.totpCode(e.totp);
+        cur = r.code;
+        code.textContent = r.code.length === 6 ? r.code.slice(0, 3) + " " + r.code.slice(3) : r.code;
+        fg.setAttribute("stroke-dashoffset", String(94.2 * (1 - r.remaining / r.period)));
+        fg.setAttribute("stroke", r.remaining <= 5 ? "var(--bad)" : "var(--accent)");
+      } catch (x) { code.textContent = "Ungültig"; }
+    };
+    const showBtn = h("button", { class: "btn", text: "Code anzeigen", onclick: async () => {
+      if (!logged) { V.totpNow(eid, true); await persist(false); logged = true; }
+      showBtn.replaceWith(h("div", { class: "inrow" }, ring, ib("copy", "Code kopieren", () => copyText(cur, "Einmalcode"))));
+      clearInterval(totpTimer); tick(); totpTimer = setInterval(tick, 1000);
+    } });
+    card.append(h("div", { class: "kv" }, h("div", { class: "t" }, h("span", { text: "Einmalcode (2FA)" }), code), showBtn));
+  }
+  for (const [k, secret] of Object.entries(ENTRY_TYPES[t].fields)) {
+    const v = (e.fields || {})[k];
+    if (!v) continue;
+    card.append(secretRow(FIELD_LABELS[k] || k, () => v, { secret, mono: secret, reveal: reveal(k) }));
+  }
+  (e.custom || []).forEach((c, i) => card.append(secretRow(c.label, () => c.value, { secret: c.secret && !!c.value, reveal: reveal("custom:" + i) })));
+  if (e.notes) card.append(h("div", { class: "kv" }, h("div", { class: "t" }, h("span", { text: "Notizen" }), h("div", { text: e.notes })), ib("copy", "Kopieren", () => copyText(e.notes, "Notiz"))));
+  if (card.childNodes.length) main.append(card);
+  // Anhänge
+  const atts = e.attachments || [];
+  if (atts.length || writable) {
+    const ac = h("div", { class: "card" });
+    for (const a of atts) {
+      const prevBox = h("div");
+      ac.append(h("div", { class: "kv" }, h("div", { class: "fi" }, icon("clip")),
+        h("div", { class: "t", style: "margin-left:8px" }, h("span", { text: fmtSize(a.size) }), h("div", { text: a.name }), prevBox),
+        ib("download", "Öffnen/Speichern", async () => {
+          try {
+            const [meta, data] = await V.attachmentGet(eid, a.id); await persist(false);
+            const blob = new Blob([data], { type: meta.mime || "application/octet-stream" }), url = URL.createObjectURL(blob);
+            if (/^image\/(png|jpeg|gif|webp)$/.test(meta.mime || "")) prevBox.replaceChildren(h("img", { class: "prev", src: url, alt: meta.name }));
+            const link = h("a", { href: url, download: meta.name, class: "hidden" }); document.body.append(link); link.click(); link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+          } catch (x) { snack(errMsg(x), true); }
+        }),
+        writable ? ib("trash", "Anhang löschen", async () => {
+          if (!(await confirmDlg("Anhang löschen?", `„${a.name}“ wird entfernt.`, "Löschen", true))) return;
+          try { V.attachmentDelete(eid, a.id); await persist(true); fillDetail(eid, bar, main); } catch (x) { snack(errMsg(x), true); }
+        }) : null));
+    }
+    if (writable) ac.append(h("button", { class: "row", onclick: async () => {
+      const f = await pickFile();
+      if (!f) return;
+      try {
+        if (f.size > N2V.MAX_ATTACHMENT) throw new VaultError("Anhang zu groß (max. 10 MB).");
+        await V.attachmentAdd(eid, f.name, new Uint8Array(await f.arrayBuffer()), f.type);
+        await persist(true); fillDetail(eid, bar, main); snack("Anhang hinzugefügt.");
+      } catch (x) { snack(errMsg(x), true); }
+    } }, h("div", { class: "fi" }, icon("plus")), h("div", { class: "t" }, h("b", { text: "Anhang hinzufügen" }), h("span", { text: "Foto oder Datei, max. 10 MB" }))));
+    main.append(h("div", { class: "sect", text: "Anhänge" }), ac);
+  }
+  main.append(h("p", { class: "note", text: `Geändert ${fmtDate(e.updated)} von ${e.updated_by} · angelegt ${fmtDate(e.created)} von ${e.created_by}` + ((e.history || []).length ? ` · ${plural(e.history.length, "frühere Version", "frühere Versionen")} des Kennworts gespeichert` : "") }));
+  if (!writable) main.append(h("p", { class: "note", text: "Nur lesen – du hast in diesem Ordner keine Schreibrechte." }));
+}
+const FIELD_LABELS = { holder: "Karteninhaber", number: "Kartennummer", expiry: "Gültig bis", cvc: "Prüfnummer (CVC)", pin: "PIN",
+  ssid: "Netzwerkname (SSID)", security: "Sicherheit", product: "Produkt", licensekey: "Lizenzschlüssel", licensee: "Lizenznehmer",
+  host: "Host", port: "Port", protocol: "Protokoll" };
+
+// ------------------------------------------------------------------ Neu / Bearbeiten
+function newEntry() {
+  menu(Object.entries(ENTRY_TYPES).map(([k, t]) => [k === "note" ? "file" : k === "card" ? "key" : "plus", t.label, () => editEntry(null, k)]));
+}
+function editEntry(eid, newType) {
+  const e = eid ? V.entries[eid] : null;
+  let type = e ? e.type || "login" : newType || "login";
+  const writable = V.folderList().filter((f) => f.writable);
+  if (!writable.length) return snack("Du hast keinen Ordner mit Schreibrechten.", true);
+  let folder = e ? e.folder : (FOLDER && V.canWriteIn(FOLDER) ? FOLDER : (writable.find((f) => f.personal) || writable[0]).id);
+  if (eid) { V.log("entry_read", eid, "ok", { mode: "edit", device: "mobil" }); persist(false); }
+  const name = h("input", { class: "in", value: e ? e.name : "", autocapitalize: "sentences" });
+  const fsel = h("select", { class: "in" }, writable.map((f) => h("option", { value: f.id, text: f.path, selected: f.id === folder })));
+  const tsel = h("select", { class: "in" }, Object.entries(ENTRY_TYPES).map(([k, t]) => h("option", { value: k, text: t.label, selected: k === type })));
+  const user = h("input", { class: "in", value: e ? e.username || "" : "", autocapitalize: "none", spellcheck: "false", autocomplete: "off" });
+  const pw = h("input", { class: "in mono", type: "password", value: e ? e.password || "" : "", autocomplete: "new-password", spellcheck: "false" });
+  const meterBar = h("i");
+  const strength = () => { const s = N2V.passwordStrength(pw.value); meterBar.style.width = pw.value ? `${(s + 1) * 20}%` : "0"; meterBar.style.background = ["var(--bad)", "var(--bad)", "var(--warn)", "var(--ok)", "var(--ok)"][s]; };
+  pw.addEventListener("input", strength);
+  const len = h("input", { type: "range", min: 12, max: 64, value: 20, "aria-label": "Länge" }), lenT = h("span", { class: "small mono", text: "20" });
+  const sym = h("input", { type: "checkbox", checked: true, "aria-label": "Sonderzeichen" });
+  const gen = () => { pw.value = N2V.generatePassword(+len.value, sym.checked); pw.type = "text"; strength(); };
+  len.addEventListener("input", () => { lenT.textContent = len.value; gen(); }); sym.addEventListener("change", gen);
+  const url = h("input", { class: "in", type: "url", value: e ? e.url || "" : "", autocapitalize: "none", spellcheck: "false", placeholder: "https://" });
+  const urls = (e ? e.urls || [] : []).slice();
+  const urlBox = h("div");
+  const drawUrls = () => urlBox.replaceChildren(...urls.map((u, i) => h("div", { class: "inrow", style: "margin-top:6px" },
+    h("input", { class: "in", type: "url", value: u, placeholder: "https://", autocapitalize: "none", spellcheck: "false", oninput: (ev) => { urls[i] = ev.target.value; } }),
+    ib("trash", "Adresse entfernen", () => { urls.splice(i, 1); drawUrls(); }))),
+    h("button", { class: "btn", type: "button", style: "margin-top:8px;height:40px", onclick: () => { urls.push(""); drawUrls(); urlBox.querySelector("div:nth-last-child(2) input")?.focus(); } }, icon("plus"), "Weitere Adresse"));
+  drawUrls();
+  const totp = h("input", { class: "in", value: e ? e.totp || "" : "", autocapitalize: "characters", spellcheck: "false", placeholder: "otpauth://… oder Base32-Schlüssel" });
+  const notes = h("textarea", { class: "in", value: e ? e.notes || "" : "" });
+  const fieldInputs = {};
+  const typeBox = h("div");
+  const custom = (e ? e.custom || [] : []).map((c) => ({ ...c }));
+  const customBox = h("div");
+  const err = h("div", { class: "err", role: "alert" });
+  function drawType() {
+    typeBox.replaceChildren();
+    for (const [k, secret] of Object.entries(ENTRY_TYPES[type].fields)) {
+      const prev = fieldInputs[k] ? fieldInputs[k].value : (e && (e.type || "login") === type ? (e.fields || {})[k] || "" : "");
+      fieldInputs[k] = h("input", { class: "in" + (secret ? " mono" : ""), value: prev, type: secret ? "password" : "text", autocomplete: "off", spellcheck: "false",
+        inputmode: ["number", "cvc", "pin", "port"].includes(k) ? "numeric" : null });
+      typeBox.append(h("label", { class: "f" }, h("span", { text: FIELD_LABELS[k] || k }),
+        secret ? h("div", { class: "inrow" }, fieldInputs[k], ib("eye", "Anzeigen", () => { fieldInputs[k].type = fieldInputs[k].type === "password" ? "text" : "password"; })) : fieldInputs[k]));
+    }
+    for (const k of Object.keys(fieldInputs)) if (!(k in ENTRY_TYPES[type].fields)) delete fieldInputs[k];
+    pwLabel.querySelector("span").textContent = type === "login" ? "Kennwort *" : "Kennwort (optional)";
+  }
+  function drawCustom() {
+    customBox.replaceChildren(...custom.map((c, i) => {
+      const l = h("input", { class: "in", value: c.label, placeholder: "Bezeichnung", oninput: (ev) => { c.label = ev.target.value; } });
+      const v = h("input", { class: "in", value: c.value, placeholder: "Wert", type: c.secret ? "password" : "text", autocomplete: "off", oninput: (ev) => { c.value = ev.target.value; } });
+      const s = h("input", { type: "checkbox", checked: c.secret, onchange: (ev) => { c.secret = ev.target.checked; v.type = c.secret ? "password" : "text"; } });
+      return h("div", { class: "cf" }, h("div", { class: "inrow" }, l, ib("trash", "Feld entfernen", () => { custom.splice(i, 1); drawCustom(); })),
+        h("div", { class: "inrow" }, v, h("label", {}, s, "geheim")));
+    }), h("button", { class: "row", type: "button", onclick: () => { custom.push({ label: "", value: "", secret: false }); drawCustom(); } },
+      h("div", { class: "fi" }, icon("plus")), h("div", { class: "t" }, h("b", { text: "Feld hinzufügen" }))));
+  }
+  const pwLabel = h("label", { class: "f" }, h("span", { text: "Kennwort" }),
+    h("div", { class: "inrow" }, pw, ib("eye", "Anzeigen", () => { pw.type = pw.type === "password" ? "text" : "password"; }), ib("dice", "Kennwort generieren", gen)),
+    h("div", { class: "meter" }, meterBar));
+  tsel.addEventListener("change", () => { type = tsel.value; drawType(); });
+  const saveBtn = h("button", { class: "btn pri", style: "height:40px;margin-right:6px", text: "Speichern" });
+  const main = h("main");
+  const sheet = h("div", { class: "sheet" }, sheetBar(e ? "Bearbeiten" : "Neuer Eintrag", "close", saveBtn), main);
+  main.append(
+    h("div", { class: "card" },
+      h("label", { class: "f" }, h("span", { text: "Name *" }), name),
+      h("label", { class: "f" }, h("span", { text: "Art" }), tsel),
+      h("label", { class: "f" }, h("span", { text: "Ordner" }), fsel)),
+    h("div", { class: "card" },
+      h("label", { class: "f" }, h("span", { text: "Benutzername" }), user),
+      pwLabel,
+      h("div", { class: "gen" }, h("span", { class: "small muted", text: "Länge" }), len, lenT, h("label", { class: "small muted", style: "display:flex;gap:6px;align-items:center" }, sym, "Sonderzeichen")),
+      h("label", { class: "f" }, h("span", { text: "Website" }), url, urlBox),
+      h("label", { class: "f" }, h("span", { text: "Einmalcode (TOTP)" }), totp)),
+    h("div", { class: "card" }, typeBox),
+    h("div", { class: "sect", text: "Eigene Felder" }), h("div", { class: "card" }, customBox),
+    h("div", { class: "card" }, h("label", { class: "f" }, h("span", { text: "Notizen" }), notes)),
+    err);
+  drawType(); drawCustom(); strength();
+  if (!Object.keys(ENTRY_TYPES[type].fields).length) typeBox.parentElement.classList.add("hidden");
+  tsel.addEventListener("change", () => typeBox.parentElement.classList.toggle("hidden", !Object.keys(ENTRY_TYPES[type].fields).length));
+  saveBtn.addEventListener("click", async () => {
+    err.textContent = "";
+    const fields = {};
+    for (const [k, i] of Object.entries(fieldInputs)) fields[k] = i.value.trim();
+    const payload = { name: name.value, username: user.value.trim(), url: url.value.trim(), urls: urls.map((u) => u.trim()).filter(Boolean), notes: notes.value, type, fields, custom, totp: totp.value.trim(), folder: fsel.value };
+    try {
+      let id = eid;
+      if (e) {
+        const ch = await V.entryUpdate(eid, { ...payload, password: pw.value || undefined });
+        if (!ch.length) { closeTopSheet(); return; }
+      } else id = V.entryAdd({ ...payload, password: pw.value });
+      await persist(true);
+      if (!e) FOLDER = V.entries[id].folder;
+      sheet._onclose = () => { renderMain(); if (e) refreshTop(); else openDetail(id); };
+      closeTopSheet();
+      snack(e ? "Gespeichert." : "Eintrag angelegt.");
+    } catch (x) { err.textContent = errMsg(x); err.scrollIntoView({ block: "center" }); }
+  });
+  openSheet(sheet);
+  if (!e) name.focus();
+}
+
+// ------------------------------------------------------------------ Export
+function exportName() {
+  // z. B. tresor-handy-anna-20261218-1630.n2v – der PC erkennt die Datei neben tresor.n2v und führt sie zusammen
+  const base = (STORE.name || "tresor.n2v").replace(/\.n2v$/i, "").replace(/-handy-.*$/i, "").replace(/ \(\d+\)$/, "");
+  const stem = base.replace(/[^\w.\-äöüÄÖÜß]/g, "_") || "tresor";
+  const user = String((V && V.user) || SETTINGS.user || "export").replace(/[^\w.\-äöüÄÖÜß]/g, "_").slice(0, 40);
+  const d = new Date(), p2 = (n) => String(n).padStart(2, "0");
+  const stamp = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}`;
+  return `${stem}-handy-${user}-${stamp}.n2v`;
+}
+async function doExport(how) {
+  const text = STORE.text, name = exportName();
+  const file = new File([text], name, { type: "application/octet-stream" });
+  try {
+    if (how === "share") {
+      if (!(navigator.canShare && navigator.canShare({ files: [file] }))) throw new VaultError("Teilen wird von diesem Browser nicht unterstützt – bitte „Speichern“ verwenden.");
+      await navigator.share({ files: [file], title: name });
+    } else if (how === "picker" && window.showSaveFilePicker) {
+      const handle = await window.showSaveFilePicker({ suggestedName: name });
+      const w = await handle.createWritable(); await w.write(file); await w.close();
+    } else {
+      const url = URL.createObjectURL(file), a = h("a", { href: url, download: name, class: "hidden" });
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return false;
+    snack(errMsg(e), true); return false;
+  }
+  STORE.dirty = false; STORE.logOnly = false; STORE.changes = 0; STORE.exportedAt = new Date().toISOString();
+  await sset("vault", STORE);
+  return true;
+}
+function openExport() {
+  const main = h("main");
+  const sheet = h("div", { class: "sheet" }, sheetBar("Exportieren"), main);
+  const status = STORE.dirty ? h("div", { class: "banner warn" }, h("div", { class: "t", text: `${plural(STORE.changes || 1, "Änderung", "Änderungen")} am Handy, noch nicht auf dem PC.` }))
+    : h("div", { class: "banner info" }, h("div", { class: "t", text: STORE.logOnly ? "Keine Einträge geändert – nur Zugriffe protokolliert." : "Keine Änderungen seit dem Laden." }));
+  const done = async (how) => { if (await doExport(how)) { snack("Exportiert."); sheet._onclose = () => (V ? renderMain() : renderLogin()); closeTopSheet(); } };
+  main.append(status,
+    h("div", { class: "card" },
+      h("button", { class: "row", onclick: () => done("save") }, h("div", { class: "fi" }, icon("download")),
+        h("div", { class: "t" }, h("b", { text: "Datei speichern" }), h("span", { text: `${exportName()} in „Downloads“` }))),
+      navigator.canShare ? h("button", { class: "row", onclick: () => done("share") }, h("div", { class: "fi" }, icon("share")),
+        h("div", { class: "t" }, h("b", { text: "Teilen … (OneDrive)" }), h("span", { text: "in den OneDrive-Ordner, in dem tresor.n2v liegt" }))) : null),
+    h("div", { class: "sect", text: "So kommt die Datei zurück auf den PC" }),
+    h("div", { class: "card" }, h("div", { style: "padding:14px 16px" },
+      h("ol", { style: "margin:0;padding-left:20px;display:grid;gap:6px" },
+        h("li", { text: "„Teilen …“ wählen, dann OneDrive und den Ordner, in dem tresor.n2v liegt. Den Dateinamen nicht ändern." }),
+        h("li", { text: "Am PC den Tresor entsperrt lassen oder später entsperren: Er übernimmt neue und geänderte Einträge innerhalb einer halben Minute und löscht die Handy-Datei danach." }),
+        h("li", { text: "Danach am Handy „Neuere Datei vom PC laden“, damit das Handy auch die Änderungen der anderen hat." })),
+      h("p", { class: "small", style: "margin:12px 0 0", text: "Die PC-Datei wird dabei nicht ersetzt: Änderungen der Kollegen am PC bleiben erhalten. Liegt die Datei woanders (z. B. „Downloads“), am PC unter Einstellungen › Handy-Änderungen übernehmen auswählen." }),
+      h("p", { class: "small", style: "margin:8px 0 0;color:var(--warn)", text: "Nicht mehr die tresor.n2v am PC durch die Handy-Datei ersetzen." }))),
+    h("p", { class: "note", text: "Die Datei ist vollständig verschlüsselt. Auch reine Zugriffe (z. B. Kennwort angezeigt) stehen im Audit-Log und kommen mit der Datei auf den PC." }));
+  openSheet(sheet);
+}
+
+// ------------------------------------------------------------------ Einstellungen
+function lockedSection() {
+  if (!V.can("users")) return null;
+  const list = V.lockedUsers();
+  const box = h("div", { class: "card" }), wrap = h("div");
+  if (!list.length) box.append(h("div", { class: "kv" }, h("div", { class: "t" }, h("div", { class: "muted", text: "Derzeit ist niemand gesperrt." }))));
+  for (const u of list) box.append(h("div", { class: "kv" },
+    h("div", { class: "t" }, h("b", { text: u.name }),
+      h("span", { text: u.until ? `gesperrt bis ${u.until.toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })} Uhr` : plural(u.fails, "Fehlversuch", "Fehlversuche") })),
+    h("button", { class: "btn", text: "Entsperren", onclick: async () => {
+      try { V.userUnlock(u.name); await persist(true); snack(`${u.name} entsperrt.`); wrap.replaceWith(lockedSection()); }
+      catch (x) { snack(errMsg(x), true); }
+    } })));
+  wrap.append(h("div", { class: "sect", text: "Gesperrte Benutzer (nur dieses Handy)" }), box);
+  return wrap;
+}
+function openSettings() {
+  const main = h("main");
+  const sheet = h("div", { class: "sheet" }, sheetBar("Einstellungen"), main);
+  const sel = (opts, cur, on) => { const s = h("select", { class: "in" }, opts.map(([v, l]) => h("option", { value: v, text: l, selected: v === cur }))); s.addEventListener("change", () => on(+s.value)); return s; };
+  const save = async () => { await sset("settings", SETTINGS); snack("Gespeichert."); };
+  const [ok, msg] = V.verifyAudit();
+  main.append(
+    h("div", { class: "card" },
+      h("label", { class: "f" }, h("span", { text: "Automatisch sperren nach Inaktivität" }),
+        sel([[1, "1 Minute"], [2, "2 Minuten"], [5, "5 Minuten"], [10, "10 Minuten"], [15, "15 Minuten"], [30, "30 Minuten"], [60, "1 Stunde"]], SETTINGS.idle, (v) => { SETTINGS.idle = v; save(); })),
+      h("label", { class: "f" }, h("span", { text: "Sperren, wenn die App im Hintergrund ist" }),
+        sel([[0, "Sofort"], [30, "nach 30 Sekunden"], [120, "nach 2 Minuten"], [300, "nach 5 Minuten"]], SETTINGS.bg, (v) => { SETTINGS.bg = v; save(); }))),
+    lockedSection(),
+    h("div", { class: "sect", text: "Tresor" }),
+    h("div", { class: "card" },
+      h("div", { class: "kv" }, h("div", { class: "t" }, h("span", { text: "Datei" }), h("div", { text: `${STORE.name} · geladen ${fmtDate(STORE.importedAt)}` }))),
+      h("div", { class: "kv" }, h("div", { class: "t" }, h("span", { text: "Integrität (Audit-Kette)" }), h("div", { style: `color:var(${ok ? "--ok" : "--bad"})`, text: msg }))),
+      h("div", { class: "kv" }, h("div", { class: "t" }, h("span", { text: "Verschlüsselung" }),
+        h("div", { class: "small", text: `AES-256-GCM (${N2V.usesSubtle() ? "WebCrypto" : "JavaScript"}), X25519, Argon2id ${V.policy.kdf.memory_cost / 1024} MiB` })))),
+    h("div", { class: "card" },
+      h("button", { class: "row", onclick: async () => { await sset(`kf:${V.vid}:${V.user}`, undefined); snack("Gemerktes Keyfile entfernt."); } },
+        h("div", { class: "fi" }, icon("key")), h("div", { class: "t" }, h("b", { text: "Gemerktes Keyfile vergessen" }), h("span", { text: "Beim nächsten Entsperren Keyfile neu wählen" }))),
+      h("button", { class: "row", onclick: async () => { lock(); await removeVault(); } },
+        h("div", { class: "fi" }, icon("trash")), h("div", { class: "t" }, h("b", { text: "Tresor von diesem Gerät entfernen" }), h("span", { text: "Datei am PC bleibt unverändert" })))),
+    h("p", { class: "note", text: `xiTel Passwort Tresor (mobil) ${APP_VERSION}. Keine Verbindung ins Internet – Daten bleiben auf diesem Gerät.` }));
+  openSheet(sheet);
+}
+
+// ------------------------------------------------------------------ Start
+(async () => {
+  try {
+    const s = await sget("settings");
+    if (s) SETTINGS = { ...SETTINGS_DEFAULT, ...s };
+    STORE = (await sget("vault")) || null;
+  } catch (e) { STORE = null; }
+  renderLogin();
+  if ("serviceWorker" in navigator && window.isSecureContext && /^https?:$/.test(location.protocol))
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+}
+</script>
+</body>
+</html>
