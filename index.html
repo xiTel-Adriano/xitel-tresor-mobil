@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#005fb8">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CBGi4Qkhfa877efW04pVcYshTGugR2RaQZvqDXlpRVM=' 'sha256-LMAaI0/s1Yl3JGiWdqsTGWDWpcrmAkfGYaneF7UMtfQ=' 'sha256-EsoYLmrfCwRTDkCaeWJcMx5bm2GqRIUA0n/tTV81vAg=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CBGi4Qkhfa877efW04pVcYshTGugR2RaQZvqDXlpRVM=' 'sha256-LMAaI0/s1Yl3JGiWdqsTGWDWpcrmAkfGYaneF7UMtfQ=' 'sha256-5Dun4vQiHmCc5z/8dOHbw2nXXMBlPLbSnL1U5yjByXI=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.svc.ms https://*.1drv.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -995,7 +995,7 @@ textarea.in{height:auto;min-height:96px;padding:10px 12px;resize:vertical}
 <script>
 {
 "use strict";
-const APP_VERSION = "2.9.1";
+const APP_VERSION = "2.10.0";
 const WASM_B64 = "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ACAHIAApAziFIBCFNwM4C5IDBQF/AX4BfwF+BH8jgICAgABBwABrIgIkgICAgAAgACAAKQNAIgMgACgC4AEiBK18IgU3A0ACQCAFIANaDQAgAEHIAGoiBiAGKQMAQgF8NwMACwJAIARB/wBLDQAgBEH/AHMhBwJAAkBBACAEa0EDcSIIDQAgBCEGDAELIABB4ABqIQkDQCAAIARBAWoiBjYC4AEgCSAEakEAOgAAIAYhBCAIQX9qIggNAAsLIAdBA0kNAANAIAAgBkEBajYC4AEgACAGaiIEQeAAakEAOgAAIAAgBkECajYC4AEgBEHhAGpBADoAACAAIAZBA2o2AuABIARB4gBqQQA6AAAgACAGQQRqIgY2AuABIARB4wBqQQA6AAAgBkGAAUcNAAsLIABBARCDgICAACACIAApAwA3AwAgAiAAKQMINwMIIAIgACkDEDcDECACIAApAxg3AxggAiAAKQMgNwMgIAIgACkDKDcDKCACIAApAzA3AzAgAiAAKQM4NwM4IAEgAiAAKALkAfwKAAAgAkHAAGokgICAgAALng4DBH8Bfgh/I4CAgIAAQdAEayIEJICAgIAAIAFBGHYhBSABQRB2IQYgAUEIdiEHAkACQCABQcAASw0AIARBuAFqQQApA7iIgIAANwMAIARBsAFqQQApA7CIgIAANwMAIARBqAFqQQApA6iIgIAANwMAIARBoAFqQQApA6CIgIAANwMAIARBgAFqQRhqQQApA5iIgIAANwMAIARBgAFqQRBqQQApA5CIgIAANwMAIARBgAFqQQhqQQApA4iIgIAANwMAIARByAFqQgA3AwAgBEIANwPAASAEIAGtQoiS95X/zPmE6gCFNwOAASAEQeIBaiAGOgAAIARB4QFqIAc6AAAgBEHjAWogBToAAEEEIQUgBEEENgLgAiAEIAE2AuQCIAQgAToA4AECQCADRQ0AIANBf2ohAwNAAkAgBUGAAUcNACAEIAQpA8ABIghCgAF8NwPAAQJAIAhCgH9UDQAgBCAEKQPIAUIBfDcDyAELQQAhBSAEQYABakEAEIOAgIAACyAEIAVBAWo2AuACIARBgAFqIAVqQeAAaiACLQAAOgAAIANFDQEgAkEBaiECIANBf2ohAyAEKALgAiEFDAALCyAEQYABaiAAEISAgIAADAELIARBgAFqQQhqQQApA4iIgIAANwMAIARBgAFqQRBqQQApA5CIgIAANwMAIARBgAFqQRhqQQApA5iIgIAANwMAIARBgAFqQSBqQQApA6CIgIAANwMAIARBqAFqQQApA6iIgIAANwMAIARBsAFqQQApA7CIgIAANwMAIARBuAFqQQApA7iIgIAANwMAIARByAFqQgA3AwAgBELIkveV/8z5hOoANwOAASAEQgA3A8ABIARB4gFqIAY6AAAgBEHhAWogBzoAACAEQeMBaiAFOgAAIARChICAgIAINwPgAiAEIAE6AOABAkAgA0UNACADQX9qIQNBBCEFA0ACQCAFQYABRw0AIAQgBCkDwAEiCEKAAXw3A8ABAkAgCEKAf1QNACAEIAQpA8gBQgF8NwPIAQtBACEFIARBgAFqQQAQg4CAgAALIAQgBUEBajYC4AIgBEGAAWogBWpB4ABqIAItAAA6AAAgA0UNASACQQFqIQIgA0F/aiEDIAQoAuACIQUMAAsLIARBgAFqIARBwABqEISAgIAAIABBCGogBCkDSDcAACAAIAQpA0A3AAAgAEEYaiAEQcAAakEYaiIJKQMANwAAIABBEGogBEHAAGpBEGoiCikDADcAACAAQSBqIQNBAiEAAkAgAUEfakEFdkF+aiIHQQJJDQAgBEHoAmpBwABqIQYgBEGgA2ohCyAEQZgDaiEMIARBkANqIQ0gBEHoAmpBIGohDiAEQegCakEYaiEPIARB6AJqQRBqIRADQCAGQgA3AwBBACECIAtBACkDuIiAgAA3AwAgDEEAKQOwiICAADcDACANQQApA6iIgIAANwMAIA5BACkDoIiAgAA3AwAgD0EAKQOYiICAADcDACAQQQApA5CIgIAANwMAIARB6AJqQQhqQQApA4iIgIAANwMAIAZBCGpCADcDACAEQQA2AsgEIARCyJL3lf/M+YTqADcD6AIgBEHAADYCzARBACEFA0ACQCACQYABRw0AIAQgBCkDqAMiCEKAAXw3A6gDAkAgCEKAf1QNACAEIAQpA7ADQgF8NwOwAwtBACECIARB6AJqQQAQg4CAgAALIAQgAkEBajYCyAQgBEHoAmogAmpB4ABqIARBwABqIAVqLQAAOgAAAkAgBUE/Rg0AIAVBAWohBSAEKALIBCECDAELCyAEQegCaiAEQcAAahCEgICAACADQQhqIAQpA0g3AAAgAyAEKQNANwAAIANBGGogCSkDADcAACADQRBqIAopAwA3AAAgA0EgaiEDIAAgB0YhAiAAQQFqIQAgAkUNAAsLQQAhAiAEQaADakEAKQO4iICAADcDACAEQZgDakEAKQOwiICAADcDACAEQZADakEAKQOoiICAADcDACAEQYgDakEAKQOgiICAADcDACAEQegCakEYakEAKQOYiICAADcDACAEQegCakEQakEAKQOQiICAADcDACAEQegCakEIakEAKQOIiICAADcDACAEQbADakIANwMAIARBADYCyAQgBEIANwOoAyAEIAEgB0EFdGsiAK1CiJL3lf/M+YTqAIU3A+gCIAQgADYCzARBACEFA0ACQCACQYABRw0AIAQgBCkDqAMiCEKAAXw3A6gDAkAgCEKAf1QNACAEIAQpA7ADQgF8NwOwAwtBACECIARB6AJqQQAQg4CAgAALIAQgAkEBajYCyAQgBEHoAmogAmpB4ABqIARBwABqIAVqLQAAOgAAAkAgBUE/Rg0AIAVBAWohBSAEKALIBCECDAELCyAEQegCaiAEEISAgIAAIAMgBCAA/AoAAAsgBEHQBGokgICAgAAL1RkUBX8FfgF/AX4BfwF+AX8BfgF/An4BfwF+AX8DfgF/AX4BfwF+AX8DfiOAgICAAEGAEGsiBCSAgICAAEEAIQUDQCAEQYAIaiAFaiIGIAAgBWoiBykDACABIAVqIggpAwCFNwMAIAZBCGogB0EIaikDACAIQQhqKQMAhTcDACAFQRBqIgVBgAhHDQALIAQgBEGACGpBgAj8CgAAAkAgA0UNAEGAeCEFA0AgBCAFaiIGQYAIaiIHIAcpAwAgAiAFaiIHQYAIaikDAIU3AwAgBkGICGoiCCAIKQMAIAdBiAhqKQMAhTcDACAGQZAIaiIIIAgpAwAgB0GQCGopAwCFNwMAIAZBmAhqIgYgBikDACAHQZgIaikDAIU3AwAgBUEgaiIFDQALC0EAIQYDQCAEQYAIaiAGaiIFIAVBOGoiBykDACIJIAVBGGoiCCkDACIKfCAKQgGGQv7///8fgyAJQv////8Pg358IgogBUH4AGoiASkDAIVCIIkiCyAFQdgAaiIAKQMAIgx8IAxCAYZC/v///x+DIAtC/////w+DfnwiDCAJhUIoiSIJIAp8IAlC/////w+DIApCAYZC/v///x+DfnwiCiALhUIwiSILIAVBKGoiAykDACINIAVBCGoiDikDACIPfCAPQgGGQv7///8fgyANQv////8Pg358Ig8gBUHoAGoiECkDAIVCIIkiESAFQcgAaiISKQMAIhN8IBNCAYZC/v///x+DIBFC/////w+DfnwiEyANhUIoiSINIA98IA1C/////w+DIA9CAYZC/v///x+DfnwiDyARhUIwiSIRIBN8IBFC/////w+DIBNCAYZC/v///x+DfnwiEyANhUIBiSINIAVBIGoiFCkDACIVIAUpAwAiFnwgFkIBhkL+////H4MgFUL/////D4N+fCIWIAVB4ABqIhcpAwCFQiCJIhggBUHAAGoiGSkDACIafCAaQgGGQv7///8fgyAYQv////8Pg358IhogFYVCKIkiFSAWfCAVQv////8PgyAWQgGGQv7///8fg358IhZ8IA1C/////w+DIBZCAYZC/v///x+DfnwiG4VCIIkiHCAFQTBqIh0pAwAiHiAFQRBqIh8pAwAiIHwgIEIBhkL+////H4MgHkL/////D4N+fCIgIAVB8ABqIiEpAwCFQiCJIiIgBUHQAGoiBSkDACIjfCAjQgGGQv7///8fgyAiQv////8Pg358IiMgHoVCKIkiHiAgfCAeQv////8PgyAgQgGGQv7///8fg358IiAgIoVCMIkiIiAjfCAiQv////8PgyAjQgGGQv7///8fg358IiN8IBxC/////w+DICNCAYZC/v///x+DfnwiJCANhUIoiSINIBt8IA1C/////w+DIBtCAYZC/v///x+DfnwiGzcDACABIBsgHIVCMIkiGzcDACAFIBsgJHwgG0L/////D4MgJEIBhkL+////H4N+fCIbNwMAIAMgGyANhUIBiTcDACAXIAsgDHwgC0L/////D4MgDEIBhkL+////H4N+fCILICMgHoVCAYkiDCAPfCAMQv////8PgyAPQgGGQv7///8fg358Ig0gFiAYhUIwiSIPhUIgiSIWfCALQgGGQv7///8fgyAWQv////8Pg358IhggDIVCKIkiDCANfCAMQv////8PgyANQgGGQv7///8fg358IhsgFoVCMIkiDTcDACAOIBs3AwAgACANIBh8IA1C/////w+DIBhCAYZC/v///x+DfnwiDTcDACAdIA0gDIVCAYk3AwAgECALIAmFQgGJIgkgIHwgCUL/////D4MgIEIBhkL+////H4N+fCILIBGFQiCJIgwgDyAafCAPQv////8PgyAaQgGGQv7///8fg358Ig18IAxC/////w+DIA1CAYZC/v///x+DfnwiDyAJhUIoiSIJIAt8IAlC/////w+DIAtCAYZC/v///x+DfnwiESAMhUIwiSILNwMAIB8gETcDACAZIAsgD3wgC0L/////D4MgD0IBhkL+////H4N+fCILNwMAIAcgCyAJhUIBiTcDACAhIAogDSAVhUIBiSIJfCAKQgGGQv7///8fgyAJQv////8Pg358IgogIoVCIIkiCyATfCALQv////8PgyATQgGGQv7///8fg358IgwgCYVCKIkiCSAKfCAJQv////8PgyAKQgGGQv7///8fg358Ig0gC4VCMIkiCjcDACAIIA03AwAgEiAKIAx8IApC/////w+DIAxCAYZC/v///x+DfnwiCjcDACAUIAogCYVCAYk3AwAgBkGAAWoiBkGACEcNAAtBACEGA0AgBEGACGogBmoiBSAFQYgDaiIHKQMAIgkgBUGIAWoiCCkDACIKfCAKQgGGQv7///8fgyAJQv////8Pg358IgogBUGIB2oiASkDAIVCIIkiCyAFQYgFaiIAKQMAIgx8IAxCAYZC/v///x+DIAtC/////w+DfnwiDCAJhUIoiSIJIAp8IAlC/////w+DIApCAYZC/v///x+DfnwiCiALhUIwiSILIAVBiAJqIgMpAwAiDSAFQQhqIg4pAwAiD3wgD0IBhkL+////H4MgDUL/////D4N+fCIPIAVBiAZqIhApAwCFQiCJIhEgBUGIBGoiEikDACITfCATQgGGQv7///8fgyARQv////8Pg358IhMgDYVCKIkiDSAPfCANQv////8PgyAPQgGGQv7///8fg358Ig8gEYVCMIkiESATfCARQv////8PgyATQgGGQv7///8fg358IhMgDYVCAYkiDSAFQYACaiIUKQMAIhUgBSkDACIWfCAWQgGGQv7///8fgyAVQv////8Pg358IhYgBUGABmoiFykDAIVCIIkiGCAFQYAEaiIZKQMAIhp8IBpCAYZC/v///x+DIBhC/////w+DfnwiGiAVhUIoiSIVIBZ8IBVC/////w+DIBZCAYZC/v///x+DfnwiFnwgDUL/////D4MgFkIBhkL+////H4N+fCIbhUIgiSIcIAVBgANqIh0pAwAiHiAFQYABaiIfKQMAIiB8ICBCAYZC/v///x+DIB5C/////w+DfnwiICAFQYAHaiIhKQMAhUIgiSIiIAVBgAVqIgUpAwAiI3wgI0IBhkL+////H4MgIkL/////D4N+fCIjIB6FQiiJIh4gIHwgHkL/////D4MgIEIBhkL+////H4N+fCIgICKFQjCJIiIgI3wgIkL/////D4MgI0IBhkL+////H4N+fCIjfCAcQv////8PgyAjQgGGQv7///8fg358IiQgDYVCKIkiDSAbfCANQv////8PgyAbQgGGQv7///8fg358Ihs3AwAgASAbIByFQjCJIhs3AwAgBSAbICR8IBtC/////w+DICRCAYZC/v///x+DfnwiGzcDACADIBsgDYVCAYk3AwAgFyALIAx8IAtC/////w+DIAxCAYZC/v///x+DfnwiCyAjIB6FQgGJIgwgD3wgDEL/////D4MgD0IBhkL+////H4N+fCINIBYgGIVCMIkiD4VCIIkiFnwgC0IBhkL+////H4MgFkL/////D4N+fCIYIAyFQiiJIgwgDXwgDEL/////D4MgDUIBhkL+////H4N+fCIbIBaFQjCJIg03AwAgDiAbNwMAIAAgDSAYfCANQv////8PgyAYQgGGQv7///8fg358Ig03AwAgHSANIAyFQgGJNwMAIBAgCyAJhUIBiSIJICB8IAlC/////w+DICBCAYZC/v///x+DfnwiCyARhUIgiSIMIA8gGnwgD0L/////D4MgGkIBhkL+////H4N+fCINfCAMQv////8PgyANQgGGQv7///8fg358Ig8gCYVCKIkiCSALfCAJQv////8PgyALQgGGQv7///8fg358IhEgDIVCMIkiCzcDACAfIBE3AwAgGSALIA98IAtC/////w+DIA9CAYZC/v///x+DfnwiCzcDACAHIAsgCYVCAYk3AwAgISAKIA0gFYVCAYkiCXwgCkIBhkL+////H4MgCUL/////D4N+fCIKICKFQiCJIgsgE3wgC0L/////D4MgE0IBhkL+////H4N+fCIMIAmFQiiJIgkgCnwgCUL/////D4MgCkIBhkL+////H4N+fCINIAuFQjCJIgo3AwAgCCANNwMAIBIgCiAMfCAKQv////8PgyAMQgGGQv7///8fg358Igo3AwAgFCAKIAmFQgGJNwMAIAZBEGoiBkGAAUcNAAtBgHghBQNAIAIgBWoiBkGACGogBCAFaiIHQYAIaikDACAEQYAIaiAFaiIIQYAIaikDAIU3AwAgBkGICGogB0GICGopAwAgCEGICGopAwCFNwMAIAVBEGoiBQ0ACyAEQYAQaiSAgICAAAuGAwIDfwF+I4CAgIAAQbACayICJICAgIAAIAJBkAFqQgA3AwBBACEDIAJBADYCqAIgAkGAAWpBACkDuIiAgAA3AwAgAkH4AGpBACkDsIiAgAA3AwAgAkHwAGpBACkDqIiAgAA3AwAgAkHoAGpBACkDoIiAgAA3AwAgAkHgAGpBACkDmIiAgAA3AwAgAkHYAGpBACkDkIiAgAA3AwAgAkHQAGpBACkDiIiAgAA3AwAgAkIANwOIASACIAGtQoiS95X/zPmE6gCFNwNIIAIgATYCrAICQCAARQ0AA0ACQCACKAKoAiIEQYABRw0AIAIgAikDiAEiBUKAAXw3A4gBAkAgBUKAf1QNACACIAIpA5ABQgF8NwOQAQtBACEEIAJByABqQQAQg4CAgAALIAIgBEEBajYCqAIgAkHIAGogBGpB4ABqIANBgIqAgABqLQAAOgAAIAAgA0EBaiIDRw0ACwsgAkHIAGogAhCEgICAAEGAioCAACACIAH8CgAAIAJBsAJqJICAgIAACwuIAgEAQYAIC4ACCMm882fmCWo7p8qEha5nuyv4lP5y82488TYdXzr1T6XRguatf1IOUR9sPiuMaAWba71B+6vZgx95IX4TGc3gWwABAgMEBQYHCAkKCwwNDg8OCgQICQ8NBgEMAAILBwUDCwgMAAUCDw0KDgMGBwEJBAcJAwENDAsOAgYFCgQADwgJAAUHAgQKDw4BCwwGCAMNAgwGCgALCAMEDQcFDw4BCQwFAQ8ODQQKAAcGAwkCCAsNCwcODAEDCQUADwQIBgIKBg8OCQsDAAgMAg0HAQQKBQoCCAQHBgEFDwsJDgMMDQAAAQIDBAUGBwgJCgsMDQ4PDgoECAkPDQYBDAACCwcFAwCGAQRuYW1lAAwLYXJnb24yLndhc20BUQgABmlvX3B0cgEIcHJvZ3Jlc3MCCGFyZ29uMmlkAwtiMl9jb21wcmVzcwQIYjJfZmluYWwFBmhwcmltZQYKZmlsbF9ibG9jawcHYmxha2UyYgcSAQAPX19zdGFja19wb2ludGVyCQoBAAcucm9kYXRhADgJcHJvZHVjZXJzAQxwcm9jZXNzZWQtYnkBDFVidW50dSBjbGFuZxExOC4xLjMgKDF1YnVudHUxKQA5D3RhcmdldF9mZWF0dXJlcwMrC2J1bGstbWVtb3J5Kw9tdXRhYmxlLWdsb2JhbHMrCHNpZ24tZXh0";
 const { Vault, VaultError, IntegrityError, ENTRY_TYPES, ROLE_LABELS } = N2V;
 
@@ -1165,6 +1165,7 @@ function persist(contentChanged) {   // nacheinander, nie parallel speichern
     if (contentChanged) STORE.dirty = true; else STORE.logOnly = true;
     STORE.changes = (STORE.changes || 0) + (contentChanged ? 1 : 0);
     await sset("vault", STORE);
+    if (contentChanged) odSyncSoon();
   }).catch((e) => snack("Speichern fehlgeschlagen: " + errMsg(e), true));
   return persistQ;
 }
@@ -1177,6 +1178,7 @@ async function persistRaw() {   // nach Fehlversuch (Sperrzähler, ausstehender 
 // ------------------------------------------------------------------ Sperren
 function lock(reason) {
   if (V) { const v = V; V = null; persistQ.then(() => v.wipe()); }
+  if (OD) OD.triedAt = 0;   // beim Sperren gleich mit OneDrive abgleichen
   closeAllSheets();
   clearInterval(totpTimer);
   document.querySelectorAll(".scrim").forEach((s) => s.remove());
@@ -1188,7 +1190,7 @@ setInterval(() => {
   if (V && Date.now() - lastInput > SETTINGS.idle * 60000) lock("Automatisch gesperrt (Inaktivität).");
 }, 5000);
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) { hiddenAt = Date.now(); if (V && SETTINGS.bg === 0) lock("Gesperrt (App im Hintergrund)."); }
+  if (document.hidden) { hiddenAt = Date.now(); odSync(); if (V && SETTINGS.bg === 0) lock("Gesperrt (App im Hintergrund)."); }
   else if (V && hiddenAt && Date.now() - hiddenAt > SETTINGS.bg * 1000) lock("Gesperrt (App war im Hintergrund).");
 });
 
@@ -1244,6 +1246,224 @@ async function importVault() {
   } catch (e) { snack(errMsg(e), true); }
 }
 
+// ------------------------------------------------------------------ OneDrive (Microsoft Graph)
+// Anmeldung per OAuth 2.0 (Autorisierungscode + PKCE, „Single-Page-Anwendung“ in Entra ID). Übertragen wird nur die
+// verschlüsselte Tresordatei: Laden von tresor.n2v, Hochladen der Handy-Änderungen als tresor-handy-<Benutzer>.n2v
+// in denselben Ordner. Der PC führt diese Datei zusammen (ab 2.9.0) und löscht sie danach.
+const MS_CLIENT_ID = "", MS_TENANT = "";
+const OD_ON = /^[0-9a-f-]{36}$/i.test(MS_CLIENT_ID);
+const MS_SCOPES = "openid profile offline_access Files.ReadWrite.All";
+const MS_AUTH = `https://login.microsoftonline.com/${/^[\w.-]+$/.test(MS_TENANT) ? MS_TENANT : "organizations"}/oauth2/v2.0`;
+const GRAPH = "https://graph.microsoft.com/v1.0";
+const odRedirect = () => location.origin + location.pathname;
+const b64url = (u8) => N2V.b64e(u8).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+let OD = null;   // { rt, at, atExp, account, drive, item, parent, name, syncedAt, error }
+let odBusy = null, odTimer = null;
+const odConnected = () => !!(OD_ON && OD && OD.rt && OD.item);
+async function odSave() { await sset("onedrive", OD); }
+class ReloginError extends VaultError {}
+
+async function odLogin() {
+  const verifier = b64url(rnd(32)), state = b64url(rnd(16));
+  await sset("od_pkce", { verifier, state });
+  location.assign(`${MS_AUTH}/authorize?` + new URLSearchParams({
+    client_id: MS_CLIENT_ID, response_type: "code", redirect_uri: odRedirect(), response_mode: "query", scope: MS_SCOPES,
+    code_challenge: b64url(N2V.sha256(N2V.utf8(verifier))), code_challenge_method: "S256", state,
+    ...(OD && OD.account ? { login_hint: OD.account } : { prompt: "select_account" }) }));
+}
+async function odToken(params) {
+  let r, j = {};
+  try {
+    r = await fetch(`${MS_AUTH}/token`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ client_id: MS_CLIENT_ID, scope: MS_SCOPES, ...params }) });
+    j = await r.json();
+  } catch (e) { throw new VaultError("Keine Verbindung zu Microsoft (offline?)."); }
+  if (!r.ok) throw new ReloginError("Microsoft-Anmeldung abgelaufen – bitte bei OneDrive neu anmelden." + (j.error_description ? ` (${String(j.error_description).split("\r")[0]})` : ""));
+  let account = OD && OD.account;
+  try { account = JSON.parse(new TextDecoder().decode(N2V.b64d(j.id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")))).preferred_username || account; } catch (e) { /* kein id_token */ }
+  return { rt: j.refresh_token || (OD && OD.rt), at: j.access_token, atExp: Date.now() + (j.expires_in - 120) * 1000, account };
+}
+// Rückkehr von der Microsoft-Anmeldung (…/?code=…&state=…)
+async function odHandleRedirect() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has("code") && !q.has("error")) return null;
+  history.replaceState(null, "", location.pathname);
+  const p = await sget("od_pkce"); await sset("od_pkce", undefined);
+  if (q.has("error")) return q.get("error") === "access_denied" ? "Microsoft-Anmeldung abgebrochen." : `Microsoft-Anmeldung fehlgeschlagen: ${q.get("error_description") || q.get("error")}`;
+  if (!p || p.state !== q.get("state")) return "Microsoft-Anmeldung ungültig – bitte noch einmal verbinden.";
+  try {
+    OD = { ...(OD || {}), ...(await odToken({ grant_type: "authorization_code", code: q.get("code"), code_verifier: p.verifier, redirect_uri: odRedirect() })), error: null };
+    await odSave();
+  } catch (e) { return errMsg(e); }
+  return "ok";
+}
+async function odAccess() {
+  if (!OD || !OD.rt) throw new ReloginError("Nicht mit OneDrive verbunden.");
+  if (OD.at && Date.now() < OD.atExp) return OD.at;
+  try { Object.assign(OD, await odToken({ grant_type: "refresh_token", refresh_token: OD.rt })); }
+  catch (e) { if (e instanceof ReloginError) { OD.rt = null; OD.at = null; await odSave(); } throw e; }
+  await odSave();
+  return OD.at;
+}
+async function graph(path, opt = {}, retry = true) {
+  const at = await odAccess();
+  let r;
+  try { r = await fetch(GRAPH + path, { ...opt, headers: { Authorization: "Bearer " + at, ...(opt.headers || {}) } }); }
+  catch (e) { throw new VaultError("Keine Verbindung zu OneDrive (offline?)."); }
+  if (r.status === 401 && retry) { OD.at = null; return graph(path, opt, false); }
+  if (!r.ok) {
+    let m = ""; try { m = (await r.json()).error.message; } catch (e) { /* egal */ }
+    const e = new VaultError(r.status === 404 ? "Die Tresordatei wurde in OneDrive nicht gefunden (verschoben oder umbenannt?)." :
+      r.status === 403 ? "Kein Zugriff auf die Tresordatei in OneDrive (Freigabe prüfen)." : `OneDrive-Fehler ${r.status}${m ? ": " + m : ""}`);
+    e.status = r.status; throw e;
+  }
+  return r;
+}
+const itemPath = () => `/drives/${encodeURIComponent(OD.drive)}/items/${encodeURIComponent(OD.item)}`;
+async function odMeta() {
+  return (await graph(`${itemPath()}?select=id,name,eTag,size,lastModifiedDateTime,parentReference,@microsoft.graph.downloadUrl`)).json();
+}
+async function odDownload(meta) {
+  const url = meta["@microsoft.graph.downloadUrl"];
+  let r;
+  try { r = url ? await fetch(url) : await graph(`${itemPath()}/content`); } catch (e) { throw new VaultError("Download aus OneDrive fehlgeschlagen (offline?)."); }
+  if (!r.ok) throw new VaultError(`Download aus OneDrive fehlgeschlagen (${r.status}).`);
+  return r.text();
+}
+// Alle .n2v-Tresordateien, auf die der Benutzer Zugriff hat (eigenes OneDrive, freigegeben, SharePoint)
+async function odFind() {
+  const r = await graph("/search/query", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ requests: [{ entityTypes: ["driveItem"], query: { queryString: "filetype:n2v" }, from: 0, size: 50 }] }) });
+  const j = await r.json(), out = [];
+  for (const c of (j.value && j.value[0] && j.value[0].hitsContainers) || [])
+    for (const hh of c.hits || []) {
+      const x = hh.resource || {};
+      if (!/\.n2v$/i.test(x.name || "") || /-handy-/i.test(x.name) || !x.parentReference) continue;
+      out.push({ drive: x.parentReference.driveId, item: x.id, name: x.name, where: decodeURIComponent((x.webUrl || "").replace(/^https:\/\/[^/]+/, "").replace(/\/[^/]*$/, "")), modified: x.lastModifiedDateTime });
+    }
+  return out;
+}
+async function odFromLink(link) {
+  const enc = "u!" + b64url(N2V.utf8(link.trim()));
+  const x = await (await graph(`/shares/${enc}/driveItem?select=id,name,parentReference`)).json();
+  return { drive: x.parentReference.driveId, item: x.id, name: x.name };
+}
+async function odUpload(name, text) {
+  const data = N2V.utf8(text), base = `/drives/${encodeURIComponent(OD.drive)}/items/${encodeURIComponent(OD.parent)}:/${encodeURIComponent(name)}:`;
+  if (data.length < 4 * 1048576) {
+    await graph(`${base}/content`, { method: "PUT", headers: { "Content-Type": "application/octet-stream" }, body: data });
+    return;
+  }
+  const s = await (await graph(`${base}/createUploadSession`, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ item: { "@microsoft.graph.conflictBehavior": "replace" } }) })).json();
+  const CH = 320 * 1024 * 16;   // 5 MiB, Vielfaches von 320 KiB
+  for (let o = 0; o < data.length; o += CH) {
+    const part = data.subarray(o, Math.min(o + CH, data.length));
+    const r = await fetch(s.uploadUrl, { method: "PUT", headers: { "Content-Range": `bytes ${o}-${o + part.length - 1}/${data.length}` }, body: part });
+    if (!r.ok) throw new VaultError(`Hochladen nach OneDrive fehlgeschlagen (${r.status}).`);
+  }
+}
+function odExportName() {
+  const base = (OD.name || "tresor.n2v").replace(/\.n2v$/i, "");
+  const user = String((V && V.user) || SETTINGS.user || "handy").replace(/[^\w.\-äöüÄÖÜß]/g, "_").slice(0, 40);
+  return `${base}-handy-${user}.n2v`;
+}
+function lastAuditMac(text) {
+  try { const a = JSON.parse(text).audit || []; return a.length ? a[a.length - 1].mac : null; } catch (e) { return null; }
+}
+// Ein Abgleich: erst Handy-Änderungen hochladen, dann (nur wenn gesperrt) neuere PC-Datei laden.
+async function odSyncNow() {
+  if (!odConnected()) return { changed: false };
+  let changed = false;
+  OD.triedAt = Date.now();
+  try {
+    if (!OD.parent) { const m = await odMeta(); OD.parent = m.parentReference.id; OD.name = m.name; }
+    if (STORE && (STORE.dirty || STORE.logOnly)) {
+      const text = STORE.text, wasDirty = STORE.dirty;
+      await odUpload(odExportName(), text);
+      if (STORE.text === text) { STORE.dirty = false; STORE.logOnly = false; STORE.changes = 0; }
+      STORE.exportedAt = new Date().toISOString();
+      if (wasDirty || !STORE.pendingMac) STORE.pendingMac = lastAuditMac(text);
+      await sset("vault", STORE);
+    }
+    if (!V) {
+      const meta = await odMeta();
+      if (!STORE || meta.eTag !== STORE.remoteETag) {
+        const text = await odDownload(meta);
+        const v = Vault.parse(text);
+        if (STORE && STORE.vid && STORE.vid !== v.vid) throw new VaultError("Die Datei in OneDrive gehört zu einem anderen Tresor als die am Handy.");
+        if (STORE && STORE.pendingMac && !text.includes(STORE.pendingMac)) {
+          OD.waiting = true;   // Handy-Änderungen sind am PC noch nicht übernommen – Handy-Stand behalten
+        } else if (!V) {
+          STORE = { name: meta.name, text, importedAt: new Date().toISOString(), baseSeq: (v.doc.audit || []).length, dirty: false,
+            logOnly: false, changes: 0, vid: v.vid, remoteETag: meta.eTag, pendingMac: null, source: "onedrive" };
+          await sset("vault", STORE);
+          OD.waiting = false; changed = true;
+        }
+      } else OD.waiting = false;
+    }
+    OD.syncedAt = Date.now(); OD.error = null;
+  } catch (e) {
+    OD.error = errMsg(e);
+    if (e instanceof ReloginError) OD.relogin = true;
+  }
+  await odSave();
+  return { changed };
+}
+function odSync() {   // nacheinander, nie parallel
+  if (!odConnected()) return Promise.resolve({ changed: false });
+  odBusy = (odBusy || Promise.resolve()).then(odSyncNow, odSyncNow);
+  return odBusy;
+}
+function odSyncSoon() { clearTimeout(odTimer); if (odConnected()) odTimer = setTimeout(() => odSync(), 1500); }
+async function odChoose(list) {
+  let chosen = null;
+  const body = h("div", { class: "card" }, list.map((x) => h("button", { class: "row", onclick: (ev) => { chosen = x; ev.currentTarget.closest(".dlg").querySelector(".acts .btn").click(); } },
+    h("div", { class: "fi" }, icon("file")), h("div", { class: "t" }, h("b", { text: x.name }), h("span", { text: x.where || "" })))));
+  await dialog("Welche Tresordatei?", "In OneDrive gibt es mehrere Tresordateien. Bitte die gemeinsame wählen.", [["Abbrechen", null]], body);
+  return chosen;
+}
+// Verbinden: anmelden (Weiterleitung) und Tresordatei suchen
+async function odConnect() {
+  if (!OD || !OD.rt) return odLogin();
+  let list = [];
+  try { list = await odFind(); } catch (e) { if (e instanceof ReloginError) return odLogin(); snack(errMsg(e), true); }
+  let pick = null;
+  if (list.length > 1) pick = await odChoose(list);
+  else if (list.length === 1) pick = list[0];
+  else {
+    const inp = h("input", { class: "in", placeholder: "https://…sharepoint.com/…", autocapitalize: "none" });
+    const ok = await dialog("Tresordatei nicht gefunden", "Bitte in der OneDrive-App bei tresor.n2v „Link kopieren“ wählen und den Link hier einfügen.",
+      [["Abbrechen", false], ["Übernehmen", true, "pri"]], h("label", { class: "f" }, h("span", { text: "Link zur Tresordatei" }), inp));
+    if (!ok || !inp.value.trim()) return;
+    try { pick = await odFromLink(inp.value); } catch (e) { snack(errMsg(e), true); return; }
+  }
+  if (!pick) return;
+  if (STORE && STORE.dirty) {
+    const ok = await confirmDlg("Handy-Änderungen zuerst übertragen?", "Am Handy gibt es Änderungen, die noch nicht auf dem PC sind. Sie werden jetzt nach OneDrive übertragen, der PC übernimmt sie.", "Weiter");
+    if (!ok) return;
+  }
+  Object.assign(OD, { drive: pick.drive, item: pick.item, name: pick.name, parent: null, error: null, relogin: false });
+  if (STORE && !STORE.remoteETag) STORE.remoteETag = "-";
+  await odSave();
+  const r = await odSync();
+  snack(OD.error ? OD.error : "Mit OneDrive verbunden.", !!OD.error);
+  if (!V) renderLogin();
+  return r;
+}
+async function odDisconnect() {
+  const ok = await confirmDlg("OneDrive trennen?", "Die App gleicht dann nicht mehr automatisch ab. Die Tresordatei am Handy bleibt erhalten.", "Trennen", true);
+  if (!ok) return;
+  OD = null; await sset("onedrive", undefined); snack("OneDrive getrennt.");
+}
+function odStatusText() {
+  if (!odConnected()) return OD && OD.item ? "OneDrive: bitte neu anmelden" : null;
+  if (OD.error) return `OneDrive: ${OD.error}`;
+  if (STORE && STORE.dirty) return "OneDrive: Änderungen werden übertragen …";
+  if (OD.waiting) return "OneDrive: Handy-Änderungen warten auf den PC (Tresor dort entsperren)";
+  return OD.syncedAt ? `OneDrive: abgeglichen ${new Date(OD.syncedAt).toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })}` : "OneDrive verbunden";
+}
+
 // ------------------------------------------------------------------ Anmeldung
 // ------------------------------------------------------------------ Fingerabdruck (WebAuthn PRF)
 // Der Fingerabdruck gibt über einen Passkey des Handys einen Schlüssel frei (PRF). Damit ist der private Schlüssel des
@@ -1296,11 +1516,20 @@ async function renderLogin(notice) {
   const wrap = h("div", { class: "login" }, h("div", { class: "brand" }, logo(), h("h1", { text: "xiTel Passwort Tresor" }), h("div", { class: "muted", text: "mobil" })));
   app.append(wrap);
   if (notice) wrap.append(h("div", { class: "banner info" }, icon("lock"), h("div", { class: "t", text: notice })));
+  if (odConnected() && navigator.onLine !== false && Date.now() - (OD.triedAt || 0) > 15000) {
+    const busy = h("div", { class: "banner info" }, h("span", { class: "spin" }), h("div", { class: "t", text: "Abgleich mit OneDrive …" }));
+    wrap.append(busy);
+    await Promise.race([odSync(), new Promise((r) => setTimeout(r, 12000))]);
+    if (LOGINV !== null || V) return;   // inzwischen anders weitergegangen
+    return renderLogin(notice);
+  }
   if (!STORE) {
     wrap.append(h("div", { class: "card" },
       h("div", { style: "padding:18px 16px" },
         h("p", { style: "margin:0 0 14px", text: "Kopiere die Tresordatei (tresor.n2v) vom PC auf dieses Handy und öffne sie hier. Sie bleibt verschlüsselt auf dem Gerät gespeichert." }),
-        h("button", { class: "btn pri block", onclick: importVault }, icon("upload"), "Tresordatei öffnen"))));
+        OD_ON ? h("button", { class: "btn pri block", style: "margin-bottom:10px", onclick: odConnect }, icon("link"), "Aus OneDrive laden (Microsoft-Anmeldung)") : null,
+        h("button", { class: OD_ON ? "btn block" : "btn pri block", onclick: importVault }, icon("upload"), "Tresordatei öffnen"))));
+    if (OD && OD.error) wrap.append(h("div", { class: "banner warn" }, h("div", { class: "t", text: odStatusText() })));
     wrap.append(h("p", { class: "note", text: `Version ${APP_VERSION}. Alle Daten bleiben auf diesem Gerät – die App sendet nichts ins Internet.` }));
     return;
   }
@@ -1392,8 +1621,10 @@ async function renderLogin(notice) {
     h("div", { class: "card" },
       h("div", { class: "row" }, h("div", { class: "fi" }, icon("file")),
         h("div", { class: "t" }, h("b", { text: STORE.name || "tresor.n2v" }),
-          h("span", { text: STORE.dirty ? "Geändert am Handy – noch nicht exportiert" : `Geladen am ${fmtDate(STORE.importedAt)}` })),
+          h("span", { text: odStatusText() || (STORE.dirty ? "Geändert am Handy – noch nicht exportiert" : `Geladen am ${fmtDate(STORE.importedAt)}`) })),
         ib("more", "Datei", () => menu([
+          OD_ON && !odConnected() ? ["link", OD && OD.item ? "Bei OneDrive neu anmelden" : "Mit OneDrive verbinden", odConnect] : null,
+          odConnected() ? ["link", "OneDrive trennen", odDisconnect] : null,
           ["upload", "Andere/neuere Datei laden", importVault],
           ["share", "Exportieren (zurück auf den PC)", openExport],
           ["trash", "Tresor von diesem Gerät entfernen", removeVault]]))),
@@ -1489,12 +1720,14 @@ function renderMain() {
     h("h1", {}, title, h("span", { class: "sub", text: sub })),
     ib("lock", "Sperren", () => lock("Gesperrt.")),
     ib("more", "Menü", () => menu([
+      odConnected() ? ["link", "Jetzt mit OneDrive abgleichen", async () => { await odSync(); snack(OD.error || "Abgeglichen."); renderMain(); }] : null,
       ["share", "Exportieren (zurück auf den PC)", openExport],
       ["upload", "Neuere Datei vom PC laden", async () => { lock(); await importVault(); }],
       ["settings", "Einstellungen", openSettings]])));
   const main = h("main");
   app.append(bar, main);
-  if (STORE.dirty) main.append(h("div", { class: "banner warn" }, icon("share"),
+  if (odConnected() && OD.error) main.append(h("div", { class: "banner warn" }, h("div", { class: "t", text: odStatusText() })));
+  else if (STORE.dirty && !odConnected()) main.append(h("div", { class: "banner warn" }, icon("share"),
     h("div", { class: "t", text: `${plural(STORE.changes || 1, "Änderung", "Änderungen")} noch nicht auf den PC übertragen.` }),
     h("button", { class: "btn", text: "Exportieren", onclick: openExport })));
   const q = h("input", { type: "search", placeholder: "Suchen …", "aria-label": "Suchen", value: QUERY, enterkeyhint: "search" });
@@ -1927,8 +2160,11 @@ function openSettings() {
     const s = await sget("settings");
     if (s) SETTINGS = { ...SETTINGS_DEFAULT, ...s };
     STORE = (await sget("vault")) || null;
+    OD = OD_ON ? (await sget("onedrive")) || null : null;
   } catch (e) { STORE = null; }
-  renderLogin();
+  const back = OD_ON ? await odHandleRedirect() : null;
+  if (back === "ok" && !(OD && OD.item)) { renderLogin(); await odConnect(); }
+  else renderLogin(back && back !== "ok" ? back : null);
   if ("serviceWorker" in navigator && window.isSecureContext && /^https?:$/.test(location.protocol))
     navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

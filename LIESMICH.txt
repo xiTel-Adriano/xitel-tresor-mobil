@@ -43,6 +43,15 @@ Was ist das?
   Master-Passwort + Keyfile noetig. Verbietet die Richtlinie gemerkte Keyfiles, ist auch
   der Fingerabdruck abgeschaltet.
 
+5) Direkt mit OneDrive (ab 2.10.0)
+  Einmalig: App in Microsoft Entra ID registrieren (Single-Page-Anwendung, Umleitungs-URI =
+  Adresse der App, Berechtigung Microsoft Graph "Files.ReadWrite.All" delegiert) und
+  Client-ID/Mandanten-ID in mobile-src/onedrive.json eintragen, dann neu bauen.
+  Am Handy: "Aus OneDrive laden" -> Microsoft-Anmeldung -> die App findet tresor.n2v.
+  Danach laedt die App beim Oeffnen die aktuelle PC-Datei und schickt jede Aenderung
+  automatisch als tresor-handy-<Benutzer>.n2v in denselben Ordner; der PC fuehrt sie
+  zusammen. Uebertragen wird nur die verschluesselte Datei.
+
 Sicherheit
   - Handy mit PIN/Fingerabdruck sperren. Die App sperrt sich nach 5 Minuten
     Inaktivitaet und nach 30 s im Hintergrund (einstellbar).
