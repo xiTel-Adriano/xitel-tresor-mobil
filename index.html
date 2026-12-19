@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#005fb8">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CBGi4Qkhfa877efW04pVcYshTGugR2RaQZvqDXlpRVM=' 'sha256-LMAaI0/s1Yl3JGiWdqsTGWDWpcrmAkfGYaneF7UMtfQ=' 'sha256-uGxEtwrbbB/PBl5FBgxtLCa9IbiCjwBODxxugp2M7pg=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.svc.ms https://*.1drv.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CBGi4Qkhfa877efW04pVcYshTGugR2RaQZvqDXlpRVM=' 'sha256-LMAaI0/s1Yl3JGiWdqsTGWDWpcrmAkfGYaneF7UMtfQ=' 'sha256-ejLWZw3jfhK34b/gcfKd5/Xt8nEuEytR+NIRdlvYJh8=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.svc.ms https://*.1drv.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -995,7 +995,7 @@ textarea.in{height:auto;min-height:96px;padding:10px 12px;resize:vertical}
 <script>
 {
 "use strict";
-const APP_VERSION = "2.10.3";
+const APP_VERSION = "2.10.4";
 const WASM_B64 = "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ACAHIAApAziFIBCFNwM4C5IDBQF/AX4BfwF+BH8jgICAgABBwABrIgIkgICAgAAgACAAKQNAIgMgACgC4AEiBK18IgU3A0ACQCAFIANaDQAgAEHIAGoiBiAGKQMAQgF8NwMACwJAIARB/wBLDQAgBEH/AHMhBwJAAkBBACAEa0EDcSIIDQAgBCEGDAELIABB4ABqIQkDQCAAIARBAWoiBjYC4AEgCSAEakEAOgAAIAYhBCAIQX9qIggNAAsLIAdBA0kNAANAIAAgBkEBajYC4AEgACAGaiIEQeAAakEAOgAAIAAgBkECajYC4AEgBEHhAGpBADoAACAAIAZBA2o2AuABIARB4gBqQQA6AAAgACAGQQRqIgY2AuABIARB4wBqQQA6AAAgBkGAAUcNAAsLIABBARCDgICAACACIAApAwA3AwAgAiAAKQMINwMIIAIgACkDEDcDECACIAApAxg3AxggAiAAKQMgNwMgIAIgACkDKDcDKCACIAApAzA3AzAgAiAAKQM4NwM4IAEgAiAAKALkAfwKAAAgAkHAAGokgICAgAALng4DBH8Bfgh/I4CAgIAAQdAEayIEJICAgIAAIAFBGHYhBSABQRB2IQYgAUEIdiEHAkACQCABQcAASw0AIARBuAFqQQApA7iIgIAANwMAIARBsAFqQQApA7CIgIAANwMAIARBqAFqQQApA6iIgIAANwMAIARBoAFqQQApA6CIgIAANwMAIARBgAFqQRhqQQApA5iIgIAANwMAIARBgAFqQRBqQQApA5CIgIAANwMAIARBgAFqQQhqQQApA4iIgIAANwMAIARByAFqQgA3AwAgBEIANwPAASAEIAGtQoiS95X/zPmE6gCFNwOAASAEQeIBaiAGOgAAIARB4QFqIAc6AAAgBEHjAWogBToAAEEEIQUgBEEENgLgAiAEIAE2AuQCIAQgAToA4AECQCADRQ0AIANBf2ohAwNAAkAgBUGAAUcNACAEIAQpA8ABIghCgAF8NwPAAQJAIAhCgH9UDQAgBCAEKQPIAUIBfDcDyAELQQAhBSAEQYABakEAEIOAgIAACyAEIAVBAWo2AuACIARBgAFqIAVqQeAAaiACLQAAOgAAIANFDQEgAkEBaiECIANBf2ohAyAEKALgAiEFDAALCyAEQYABaiAAEISAgIAADAELIARBgAFqQQhqQQApA4iIgIAANwMAIARBgAFqQRBqQQApA5CIgIAANwMAIARBgAFqQRhqQQApA5iIgIAANwMAIARBgAFqQSBqQQApA6CIgIAANwMAIARBqAFqQQApA6iIgIAANwMAIARBsAFqQQApA7CIgIAANwMAIARBuAFqQQApA7iIgIAANwMAIARByAFqQgA3AwAgBELIkveV/8z5hOoANwOAASAEQgA3A8ABIARB4gFqIAY6AAAgBEHhAWogBzoAACAEQeMBaiAFOgAAIARChICAgIAINwPgAiAEIAE6AOABAkAgA0UNACADQX9qIQNBBCEFA0ACQCAFQYABRw0AIAQgBCkDwAEiCEKAAXw3A8ABAkAgCEKAf1QNACAEIAQpA8gBQgF8NwPIAQtBACEFIARBgAFqQQAQg4CAgAALIAQgBUEBajYC4AIgBEGAAWogBWpB4ABqIAItAAA6AAAgA0UNASACQQFqIQIgA0F/aiEDIAQoAuACIQUMAAsLIARBgAFqIARBwABqEISAgIAAIABBCGogBCkDSDcAACAAIAQpA0A3AAAgAEEYaiAEQcAAakEYaiIJKQMANwAAIABBEGogBEHAAGpBEGoiCikDADcAACAAQSBqIQNBAiEAAkAgAUEfakEFdkF+aiIHQQJJDQAgBEHoAmpBwABqIQYgBEGgA2ohCyAEQZgDaiEMIARBkANqIQ0gBEHoAmpBIGohDiAEQegCakEYaiEPIARB6AJqQRBqIRADQCAGQgA3AwBBACECIAtBACkDuIiAgAA3AwAgDEEAKQOwiICAADcDACANQQApA6iIgIAANwMAIA5BACkDoIiAgAA3AwAgD0EAKQOYiICAADcDACAQQQApA5CIgIAANwMAIARB6AJqQQhqQQApA4iIgIAANwMAIAZBCGpCADcDACAEQQA2AsgEIARCyJL3lf/M+YTqADcD6AIgBEHAADYCzARBACEFA0ACQCACQYABRw0AIAQgBCkDqAMiCEKAAXw3A6gDAkAgCEKAf1QNACAEIAQpA7ADQgF8NwOwAwtBACECIARB6AJqQQAQg4CAgAALIAQgAkEBajYCyAQgBEHoAmogAmpB4ABqIARBwABqIAVqLQAAOgAAAkAgBUE/Rg0AIAVBAWohBSAEKALIBCECDAELCyAEQegCaiAEQcAAahCEgICAACADQQhqIAQpA0g3AAAgAyAEKQNANwAAIANBGGogCSkDADcAACADQRBqIAopAwA3AAAgA0EgaiEDIAAgB0YhAiAAQQFqIQAgAkUNAAsLQQAhAiAEQaADakEAKQO4iICAADcDACAEQZgDakEAKQOwiICAADcDACAEQZADakEAKQOoiICAADcDACAEQYgDakEAKQOgiICAADcDACAEQegCakEYakEAKQOYiICAADcDACAEQegCakEQakEAKQOQiICAADcDACAEQegCakEIakEAKQOIiICAADcDACAEQbADakIANwMAIARBADYCyAQgBEIANwOoAyAEIAEgB0EFdGsiAK1CiJL3lf/M+YTqAIU3A+gCIAQgADYCzARBACEFA0ACQCACQYABRw0AIAQgBCkDqAMiCEKAAXw3A6gDAkAgCEKAf1QNACAEIAQpA7ADQgF8NwOwAwtBACECIARB6AJqQQAQg4CAgAALIAQgAkEBajYCyAQgBEHoAmogAmpB4ABqIARBwABqIAVqLQAAOgAAAkAgBUE/Rg0AIAVBAWohBSAEKALIBCECDAELCyAEQegCaiAEEISAgIAAIAMgBCAA/AoAAAsgBEHQBGokgICAgAAL1RkUBX8FfgF/AX4BfwF+AX8BfgF/An4BfwF+AX8DfgF/AX4BfwF+AX8DfiOAgICAAEGAEGsiBCSAgICAAEEAIQUDQCAEQYAIaiAFaiIGIAAgBWoiBykDACABIAVqIggpAwCFNwMAIAZBCGogB0EIaikDACAIQQhqKQMAhTcDACAFQRBqIgVBgAhHDQALIAQgBEGACGpBgAj8CgAAAkAgA0UNAEGAeCEFA0AgBCAFaiIGQYAIaiIHIAcpAwAgAiAFaiIHQYAIaikDAIU3AwAgBkGICGoiCCAIKQMAIAdBiAhqKQMAhTcDACAGQZAIaiIIIAgpAwAgB0GQCGopAwCFNwMAIAZBmAhqIgYgBikDACAHQZgIaikDAIU3AwAgBUEgaiIFDQALC0EAIQYDQCAEQYAIaiAGaiIFIAVBOGoiBykDACIJIAVBGGoiCCkDACIKfCAKQgGGQv7///8fgyAJQv////8Pg358IgogBUH4AGoiASkDAIVCIIkiCyAFQdgAaiIAKQMAIgx8IAxCAYZC/v///x+DIAtC/////w+DfnwiDCAJhUIoiSIJIAp8IAlC/////w+DIApCAYZC/v///x+DfnwiCiALhUIwiSILIAVBKGoiAykDACINIAVBCGoiDikDACIPfCAPQgGGQv7///8fgyANQv////8Pg358Ig8gBUHoAGoiECkDAIVCIIkiESAFQcgAaiISKQMAIhN8IBNCAYZC/v///x+DIBFC/////w+DfnwiEyANhUIoiSINIA98IA1C/////w+DIA9CAYZC/v///x+DfnwiDyARhUIwiSIRIBN8IBFC/////w+DIBNCAYZC/v///x+DfnwiEyANhUIBiSINIAVBIGoiFCkDACIVIAUpAwAiFnwgFkIBhkL+////H4MgFUL/////D4N+fCIWIAVB4ABqIhcpAwCFQiCJIhggBUHAAGoiGSkDACIafCAaQgGGQv7///8fgyAYQv////8Pg358IhogFYVCKIkiFSAWfCAVQv////8PgyAWQgGGQv7///8fg358IhZ8IA1C/////w+DIBZCAYZC/v///x+DfnwiG4VCIIkiHCAFQTBqIh0pAwAiHiAFQRBqIh8pAwAiIHwgIEIBhkL+////H4MgHkL/////D4N+fCIgIAVB8ABqIiEpAwCFQiCJIiIgBUHQAGoiBSkDACIjfCAjQgGGQv7///8fgyAiQv////8Pg358IiMgHoVCKIkiHiAgfCAeQv////8PgyAgQgGGQv7///8fg358IiAgIoVCMIkiIiAjfCAiQv////8PgyAjQgGGQv7///8fg358IiN8IBxC/////w+DICNCAYZC/v///x+DfnwiJCANhUIoiSINIBt8IA1C/////w+DIBtCAYZC/v///x+DfnwiGzcDACABIBsgHIVCMIkiGzcDACAFIBsgJHwgG0L/////D4MgJEIBhkL+////H4N+fCIbNwMAIAMgGyANhUIBiTcDACAXIAsgDHwgC0L/////D4MgDEIBhkL+////H4N+fCILICMgHoVCAYkiDCAPfCAMQv////8PgyAPQgGGQv7///8fg358Ig0gFiAYhUIwiSIPhUIgiSIWfCALQgGGQv7///8fgyAWQv////8Pg358IhggDIVCKIkiDCANfCAMQv////8PgyANQgGGQv7///8fg358IhsgFoVCMIkiDTcDACAOIBs3AwAgACANIBh8IA1C/////w+DIBhCAYZC/v///x+DfnwiDTcDACAdIA0gDIVCAYk3AwAgECALIAmFQgGJIgkgIHwgCUL/////D4MgIEIBhkL+////H4N+fCILIBGFQiCJIgwgDyAafCAPQv////8PgyAaQgGGQv7///8fg358Ig18IAxC/////w+DIA1CAYZC/v///x+DfnwiDyAJhUIoiSIJIAt8IAlC/////w+DIAtCAYZC/v///x+DfnwiESAMhUIwiSILNwMAIB8gETcDACAZIAsgD3wgC0L/////D4MgD0IBhkL+////H4N+fCILNwMAIAcgCyAJhUIBiTcDACAhIAogDSAVhUIBiSIJfCAKQgGGQv7///8fgyAJQv////8Pg358IgogIoVCIIkiCyATfCALQv////8PgyATQgGGQv7///8fg358IgwgCYVCKIkiCSAKfCAJQv////8PgyAKQgGGQv7///8fg358Ig0gC4VCMIkiCjcDACAIIA03AwAgEiAKIAx8IApC/////w+DIAxCAYZC/v///x+DfnwiCjcDACAUIAogCYVCAYk3AwAgBkGAAWoiBkGACEcNAAtBACEGA0AgBEGACGogBmoiBSAFQYgDaiIHKQMAIgkgBUGIAWoiCCkDACIKfCAKQgGGQv7///8fgyAJQv////8Pg358IgogBUGIB2oiASkDAIVCIIkiCyAFQYgFaiIAKQMAIgx8IAxCAYZC/v///x+DIAtC/////w+DfnwiDCAJhUIoiSIJIAp8IAlC/////w+DIApCAYZC/v///x+DfnwiCiALhUIwiSILIAVBiAJqIgMpAwAiDSAFQQhqIg4pAwAiD3wgD0IBhkL+////H4MgDUL/////D4N+fCIPIAVBiAZqIhApAwCFQiCJIhEgBUGIBGoiEikDACITfCATQgGGQv7///8fgyARQv////8Pg358IhMgDYVCKIkiDSAPfCANQv////8PgyAPQgGGQv7///8fg358Ig8gEYVCMIkiESATfCARQv////8PgyATQgGGQv7///8fg358IhMgDYVCAYkiDSAFQYACaiIUKQMAIhUgBSkDACIWfCAWQgGGQv7///8fgyAVQv////8Pg358IhYgBUGABmoiFykDAIVCIIkiGCAFQYAEaiIZKQMAIhp8IBpCAYZC/v///x+DIBhC/////w+DfnwiGiAVhUIoiSIVIBZ8IBVC/////w+DIBZCAYZC/v///x+DfnwiFnwgDUL/////D4MgFkIBhkL+////H4N+fCIbhUIgiSIcIAVBgANqIh0pAwAiHiAFQYABaiIfKQMAIiB8ICBCAYZC/v///x+DIB5C/////w+DfnwiICAFQYAHaiIhKQMAhUIgiSIiIAVBgAVqIgUpAwAiI3wgI0IBhkL+////H4MgIkL/////D4N+fCIjIB6FQiiJIh4gIHwgHkL/////D4MgIEIBhkL+////H4N+fCIgICKFQjCJIiIgI3wgIkL/////D4MgI0IBhkL+////H4N+fCIjfCAcQv////8PgyAjQgGGQv7///8fg358IiQgDYVCKIkiDSAbfCANQv////8PgyAbQgGGQv7///8fg358Ihs3AwAgASAbIByFQjCJIhs3AwAgBSAbICR8IBtC/////w+DICRCAYZC/v///x+DfnwiGzcDACADIBsgDYVCAYk3AwAgFyALIAx8IAtC/////w+DIAxCAYZC/v///x+DfnwiCyAjIB6FQgGJIgwgD3wgDEL/////D4MgD0IBhkL+////H4N+fCINIBYgGIVCMIkiD4VCIIkiFnwgC0IBhkL+////H4MgFkL/////D4N+fCIYIAyFQiiJIgwgDXwgDEL/////D4MgDUIBhkL+////H4N+fCIbIBaFQjCJIg03AwAgDiAbNwMAIAAgDSAYfCANQv////8PgyAYQgGGQv7///8fg358Ig03AwAgHSANIAyFQgGJNwMAIBAgCyAJhUIBiSIJICB8IAlC/////w+DICBCAYZC/v///x+DfnwiCyARhUIgiSIMIA8gGnwgD0L/////D4MgGkIBhkL+////H4N+fCINfCAMQv////8PgyANQgGGQv7///8fg358Ig8gCYVCKIkiCSALfCAJQv////8PgyALQgGGQv7///8fg358IhEgDIVCMIkiCzcDACAfIBE3AwAgGSALIA98IAtC/////w+DIA9CAYZC/v///x+DfnwiCzcDACAHIAsgCYVCAYk3AwAgISAKIA0gFYVCAYkiCXwgCkIBhkL+////H4MgCUL/////D4N+fCIKICKFQiCJIgsgE3wgC0L/////D4MgE0IBhkL+////H4N+fCIMIAmFQiiJIgkgCnwgCUL/////D4MgCkIBhkL+////H4N+fCINIAuFQjCJIgo3AwAgCCANNwMAIBIgCiAMfCAKQv////8PgyAMQgGGQv7///8fg358Igo3AwAgFCAKIAmFQgGJNwMAIAZBEGoiBkGAAUcNAAtBgHghBQNAIAIgBWoiBkGACGogBCAFaiIHQYAIaikDACAEQYAIaiAFaiIIQYAIaikDAIU3AwAgBkGICGogB0GICGopAwAgCEGICGopAwCFNwMAIAVBEGoiBQ0ACyAEQYAQaiSAgICAAAuGAwIDfwF+I4CAgIAAQbACayICJICAgIAAIAJBkAFqQgA3AwBBACEDIAJBADYCqAIgAkGAAWpBACkDuIiAgAA3AwAgAkH4AGpBACkDsIiAgAA3AwAgAkHwAGpBACkDqIiAgAA3AwAgAkHoAGpBACkDoIiAgAA3AwAgAkHgAGpBACkDmIiAgAA3AwAgAkHYAGpBACkDkIiAgAA3AwAgAkHQAGpBACkDiIiAgAA3AwAgAkIANwOIASACIAGtQoiS95X/zPmE6gCFNwNIIAIgATYCrAICQCAARQ0AA0ACQCACKAKoAiIEQYABRw0AIAIgAikDiAEiBUKAAXw3A4gBAkAgBUKAf1QNACACIAIpA5ABQgF8NwOQAQtBACEEIAJByABqQQAQg4CAgAALIAIgBEEBajYCqAIgAkHIAGogBGpB4ABqIANBgIqAgABqLQAAOgAAIAAgA0EBaiIDRw0ACwsgAkHIAGogAhCEgICAAEGAioCAACACIAH8CgAAIAJBsAJqJICAgIAACwuIAgEAQYAIC4ACCMm882fmCWo7p8qEha5nuyv4lP5y82488TYdXzr1T6XRguatf1IOUR9sPiuMaAWba71B+6vZgx95IX4TGc3gWwABAgMEBQYHCAkKCwwNDg8OCgQICQ8NBgEMAAILBwUDCwgMAAUCDw0KDgMGBwEJBAcJAwENDAsOAgYFCgQADwgJAAUHAgQKDw4BCwwGCAMNAgwGCgALCAMEDQcFDw4BCQwFAQ8ODQQKAAcGAwkCCAsNCwcODAEDCQUADwQIBgIKBg8OCQsDAAgMAg0HAQQKBQoCCAQHBgEFDwsJDgMMDQAAAQIDBAUGBwgJCgsMDQ4PDgoECAkPDQYBDAACCwcFAwCGAQRuYW1lAAwLYXJnb24yLndhc20BUQgABmlvX3B0cgEIcHJvZ3Jlc3MCCGFyZ29uMmlkAwtiMl9jb21wcmVzcwQIYjJfZmluYWwFBmhwcmltZQYKZmlsbF9ibG9jawcHYmxha2UyYgcSAQAPX19zdGFja19wb2ludGVyCQoBAAcucm9kYXRhADgJcHJvZHVjZXJzAQxwcm9jZXNzZWQtYnkBDFVidW50dSBjbGFuZxExOC4xLjMgKDF1YnVudHUxKQA5D3RhcmdldF9mZWF0dXJlcwMrC2J1bGstbWVtb3J5Kw9tdXRhYmxlLWdsb2JhbHMrCHNpZ24tZXh0";
 const { Vault, VaultError, IntegrityError, ENTRY_TYPES, ROLE_LABELS } = N2V;
 
@@ -1177,7 +1177,13 @@ async function persistRaw() {   // nach Fehlversuch (Sperrzähler, ausstehender 
 
 // ------------------------------------------------------------------ Sperren
 function lock(reason) {
-  if (V) { const v = V; V = null; persistQ.then(() => v.wipe()); }
+  if (V) {
+    const v = V, pk = v.priv ? new Uint8Array(v.priv) : null, u = v.user;
+    V = null;
+    // vor dem Löschen der Schlüssel noch die Handy-Änderungen nach OneDrive bringen
+    if (pk && odConnected()) odSync({ priv: pk, user: u, wait: persistQ }).finally(() => pk.fill(0)); else if (pk) pk.fill(0);
+    persistQ.then(() => odBusy).then(() => v.wipe(), () => v.wipe());
+  }
   if (OD) OD.triedAt = 0;   // beim Sperren gleich mit OneDrive abgleichen
   closeAllSheets();
   clearInterval(totpTimer);
@@ -1393,8 +1399,111 @@ function odExportName() {
 function lastAuditMac(text) {
   try { const a = JSON.parse(text).audit || []; return a.length ? a[a.length - 1].mac : null; } catch (e) { return null; }
 }
+// Handy-Änderungen direkt in die aktuelle tresor.n2v aus OneDrive einarbeiten (wie „Handy-Änderungen übernehmen“ am PC).
+// Übernommen wird nur, was laut Audit-Log am Handy neu ist; bei Änderungen an beiden Stellen gewinnt die neuere,
+// das ältere Kennwort bleibt im Verlauf. Liefert den neuen Dateiinhalt oder null, wenn nichts zu tun ist.
+const MERGE_ACTIONS = new Set(["entry_created", "entry_updated", "entry_deleted", "attachment_added", "attachment_deleted"]);
+async function mergeLocalInto(remoteText, localText, user, priv) {
+  const R = Vault.parse(remoteText), L = Vault.parse(localText);
+  if (R.vid !== L.vid) throw new VaultError("Die Datei in OneDrive gehört zu einem anderen Tresor als die am Handy.");
+  try {
+    const rMacs = new Set(R.doc.audit.map((r) => r.mac));
+    const done = new Set(R.doc.audit.filter((r) => r.detail && r.detail.orig_mac).map((r) => r.detail.orig_mac));
+    const fresh = L.doc.audit.filter((r) => !rMacs.has(r.mac) && !done.has(r.mac));
+    if (!fresh.length) return null;
+    const base = L.doc.audit.filter((r) => rMacs.has(r.mac)).reduce((m, r) => (r.ts > m ? r.ts : m), "");
+    for (const x of [R, L]) { x.user = user; await x._openWithPriv(new Uint8Array(priv)); }
+    const last = {};
+    for (const r of fresh) if (MERGE_ACTIONS.has(r.action) && r.target) last[r.target] = r;
+    const rDeleted = new Set(R.doc.audit.filter((r) => r.action === "entry_deleted").map((r) => r.target));
+    const res = { added: 0, updated: 0, deleted: 0, conflicts: 0, skipped: 0 };
+    const clone = (o) => JSON.parse(JSON.stringify(o));
+    const take = async (eid, src, fid, keep) => {
+      const e = clone(src); delete e.folder;
+      const atts = [];
+      for (const a of e.attachments || []) { await R._blobPut(a.id, fid, await L._blobGet(a.id, src.folder)); atts.push(a); }
+      let hist = [...(e.history || [])];
+      if (keep) {
+        const ids = new Set(atts.map((a) => a.id));
+        for (const a of keep.attachments || []) if (!ids.has(a.id) && (a.added || "") > base) { await R._blobPut(a.id, fid, await R._blobGet(a.id, keep.folder)); atts.push(a); }
+        const known = new Set([...hist.map((x) => x.password), e.password || ""]);
+        for (const x of keep.history || []) if (!known.has(x.password)) { hist.push(x); known.add(x.password); }
+        if (keep.password && !known.has(keep.password)) hist.push({ password: keep.password, until: N2V_now() });
+        hist.sort((a, b) => (b.until || "").localeCompare(a.until || ""));
+      }
+      e.attachments = atts; e.history = hist.slice(0, 5); e.folder = fid;
+      R.entries[eid] = e;
+    };
+    for (const [eid, r] of Object.entries(last)) {
+      const mine = R.entries[eid], theirs = L.entries[eid];
+      if (!theirs) {   // am Handy gelöscht
+        if (r.action !== "entry_deleted" || !mine) continue;
+        if (mine.updated > base) { res.conflicts++; continue; }
+        if (!R.canWriteIn(mine.folder)) { res.skipped++; continue; }
+        for (const a of mine.attachments || []) if (R.doc.blobs) delete R.doc.blobs[a.id];
+        delete R.entries[eid]; res.deleted++; continue;
+      }
+      let fid = theirs.folder;
+      if (!R.folders[fid] || !R.fkeys[fid]) fid = mine ? mine.folder : null;
+      if (!fid || !R.canWriteIn(fid)) { res.skipped++; continue; }
+      if (!mine) {
+        if (rDeleted.has(eid)) res.conflicts++;
+        let name = theirs.name, n = 2;
+        while (R.nameTaken(name, fid)) { name = `${theirs.name} (Handy${n === 2 ? "" : " " + (n - 1)})`; n++; }
+        await take(eid, { ...theirs, name }, fid, null); res.added++; continue;
+      }
+      const pcChanged = mine.updated > base;
+      if (pcChanged && mine.updated > theirs.updated) {
+        res.conflicts++;
+        const pw = theirs.password || "";
+        if (pw && pw !== mine.password && !(mine.history || []).some((x) => x.password === pw))
+          mine.history = [{ password: pw, until: N2V_now() }, ...(mine.history || [])].slice(0, 5);
+        continue;
+      }
+      let name = theirs.name;
+      if (R.nameTaken(name, fid, eid)) name = !R.nameTaken(mine.name, fid, eid) ? mine.name : `${name} (Handy)`;
+      if (pcChanged) res.conflicts++;
+      await take(eid, { ...theirs, name }, fid, mine); res.updated++;
+    }
+    for (const r of fresh)
+      R.log(String(r.action || "?").slice(0, 64), r.target || null, r.result || "ok",
+        { ...(r.detail && typeof r.detail === "object" ? r.detail : {}), device: "mobil", recorded: r.ts, orig_mac: r.mac, orig_seq: r.seq },
+        String(r.user || user).slice(0, 64));
+    R.log("mobile_merge", null, "ok", { source: "handy-direkt", events: fresh.length, ...res });
+    await R.save();
+    return R.serialize();
+  } finally { R.wipe(); L.wipe(); }
+}
+const N2V_now = () => new Date().toISOString().slice(0, 19) + "+00:00";
+async function odReplace(text, etag) {
+  const data = N2V.utf8(text), hdr = etag ? { "If-Match": etag } : {};
+  if (data.length < 4 * 1048576) {
+    return (await graph(`${itemPath()}/content`, { method: "PUT", headers: { "Content-Type": "application/octet-stream", ...hdr }, body: data })).json();
+  }
+  const s = await (await graph(`${itemPath()}/createUploadSession`, { method: "POST", headers: { "Content-Type": "application/json", ...hdr },
+    body: JSON.stringify({ item: { "@microsoft.graph.conflictBehavior": "replace" } }) })).json();
+  const CH = 320 * 1024 * 16;
+  let out = null;
+  for (let o = 0; o < data.length; o += CH) {
+    const part = data.subarray(o, Math.min(o + CH, data.length));
+    const r = await fetch(s.uploadUrl, { method: "PUT", headers: { "Content-Range": `bytes ${o}-${o + part.length - 1}/${data.length}` }, body: part });
+    if (!r.ok) { const e = new VaultError(`Hochladen nach OneDrive fehlgeschlagen (${r.status}).`); e.status = r.status; throw e; }
+    if (r.status === 200 || r.status === 201) out = await r.json();
+  }
+  return out;
+}
+async function odPushMerge(priv, user, localText) {
+  for (let i = 0; i < 4; i++) {
+    const meta = await odMeta();
+    const merged = await mergeLocalInto(await odDownload(meta), localText, user, priv);
+    if (merged === null) return false;
+    try { await odReplace(merged, meta.eTag); return true; }
+    catch (e) { if (e.status === 412 || e.status === 409) continue; throw e; }   // inzwischen am PC geändert: neu einarbeiten
+  }
+  throw new VaultError("Die Tresordatei wird gerade am PC geändert – bitte gleich noch einmal abgleichen.");
+}
 // Ein Abgleich: erst Handy-Änderungen hochladen, dann (nur wenn gesperrt) neuere PC-Datei laden.
-async function odSyncNow() {
+async function odSyncNow(opts = {}) {
   if (!odConnected()) return { changed: false };
   let changed = false;
   OD.triedAt = Date.now();
@@ -1411,17 +1520,21 @@ async function odSyncNow() {
       }
       OD.parent = m.parentReference.id; OD.name = m.name;
     }
-    if (STORE && (STORE.dirty || STORE.logOnly)) {
-      const text = STORE.text, wasDirty = STORE.dirty;
-      await odUpload(odExportName(), text);
+    if (opts.wait) await opts.wait;
+    const priv = opts.priv || (V && V.priv), user = opts.user || (V && V.user);
+    if (STORE && (STORE.dirty || STORE.logOnly) && priv && user) {
+      // Handy-Änderungen direkt in die tresor.n2v in OneDrive einarbeiten (braucht nur Schreibrecht auf die Datei)
+      const text = STORE.text;
+      const pushed = await odPushMerge(priv, user, text);
       if (STORE.text === text) { STORE.dirty = false; STORE.logOnly = false; STORE.changes = 0; }
       STORE.exportedAt = new Date().toISOString();
-      if (wasDirty || !STORE.pendingMac) STORE.pendingMac = lastAuditMac(text);
+      if (pushed) { STORE.pendingMac = lastAuditMac(text); STORE.remoteETag = null; }   // beim nächsten Sperren neu laden
       await sset("vault", STORE);
     }
     if (!V) {
       const meta = await odMeta();
-      if (!STORE || meta.eTag !== STORE.remoteETag) {
+      if (STORE && STORE.dirty) OD.waiting = true;   // erst nach dem Einarbeiten (beim Entsperren) neu laden
+      else if (!STORE || meta.eTag !== STORE.remoteETag) {
         const text = await odDownload(meta);
         const v = Vault.parse(text);
         if (STORE && STORE.vid && STORE.vid !== v.vid) throw new VaultError("Die Datei in OneDrive gehört zu einem anderen Tresor als die am Handy.");
@@ -1444,9 +1557,10 @@ async function odSyncNow() {
   await odSave();
   return { changed };
 }
-function odSync() {   // nacheinander, nie parallel
+function odSync(opts) {   // nacheinander, nie parallel
   if (!odConnected()) return Promise.resolve({ changed: false });
-  odBusy = (odBusy || Promise.resolve()).then(odSyncNow, odSyncNow);
+  const run = () => odSyncNow(opts);
+  odBusy = (odBusy || Promise.resolve()).then(run, run);
   return odBusy;
 }
 function odSyncSoon() { clearTimeout(odTimer); if (odConnected()) odTimer = setTimeout(() => odSync(), 1500); }
@@ -1493,8 +1607,7 @@ async function odDisconnect() {
 function odStatusText() {
   if (!odConnected()) return OD && OD.item ? "OneDrive: bitte neu anmelden" : null;
   if (OD.error) return `OneDrive: ${OD.error}`;
-  if (STORE && STORE.dirty) return "OneDrive: Änderungen werden übertragen …";
-  if (OD.waiting) return "OneDrive: Handy-Änderungen warten auf den PC (Tresor dort entsperren)";
+  if (STORE && STORE.dirty) return "OneDrive: Änderungen werden beim nächsten Entsperren übertragen";
   return OD.syncedAt ? `OneDrive: abgeglichen ${new Date(OD.syncedAt).toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })}` : "OneDrive verbunden";
 }
 
