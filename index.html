@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#005fb8">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CBGi4Qkhfa877efW04pVcYshTGugR2RaQZvqDXlpRVM=' 'sha256-LMAaI0/s1Yl3JGiWdqsTGWDWpcrmAkfGYaneF7UMtfQ=' 'sha256-5Dun4vQiHmCc5z/8dOHbw2nXXMBlPLbSnL1U5yjByXI=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.svc.ms https://*.1drv.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CBGi4Qkhfa877efW04pVcYshTGugR2RaQZvqDXlpRVM=' 'sha256-LMAaI0/s1Yl3JGiWdqsTGWDWpcrmAkfGYaneF7UMtfQ=' 'sha256-rmntg6iaTD1yQ6dpEpgkqoedVvo1gXp/ANlznpXQa3g=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.svc.ms https://*.1drv.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1250,7 +1250,7 @@ async function importVault() {
 // Anmeldung per OAuth 2.0 (Autorisierungscode + PKCE, „Single-Page-Anwendung“ in Entra ID). Übertragen wird nur die
 // verschlüsselte Tresordatei: Laden von tresor.n2v, Hochladen der Handy-Änderungen als tresor-handy-<Benutzer>.n2v
 // in denselben Ordner. Der PC führt diese Datei zusammen (ab 2.9.0) und löscht sie danach.
-const MS_CLIENT_ID = "", MS_TENANT = "";
+const MS_CLIENT_ID = "227608c6-f2f7-47c4-966e-3059b7f2aaa6", MS_TENANT = "30d52d3e-a2ed-4cb0-8e48-07c49c691ce3";
 const OD_ON = /^[0-9a-f-]{36}$/i.test(MS_CLIENT_ID);
 const MS_SCOPES = "openid profile offline_access Files.ReadWrite.All";
 const MS_AUTH = `https://login.microsoftonline.com/${/^[\w.-]+$/.test(MS_TENANT) ? MS_TENANT : "organizations"}/oauth2/v2.0`;
